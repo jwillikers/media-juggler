@@ -93,24 +93,6 @@ else
       runHook preInstall
       install -D --mode=0755 --target-directory=$out/bin *.nu
       install -D --mode=0644 --target-directory=$out/bin/media-juggler-lib media-juggler-lib/*.nu
-      wrapProgram $out/bin/export-to-ereader.nu \
-        --prefix PATH : ${
-          lib.makeBinPath [
-            advancecomp
-            calibre
-            diff-pdf
-            efficient-compression-tool
-            image_optim
-            media-juggler-png-optimizer
-            minuimus
-            odiff
-            qpdf
-            udisks
-            unzip
-            util-linux
-            zip
-          ]
-        }
       wrapProgram $out/bin/import-audiobooks.nu \
         --prefix PATH : ${
           lib.makeBinPath [
