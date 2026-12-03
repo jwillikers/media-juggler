@@ -1543,9 +1543,7 @@ export def epubcheck []: [path -> bool] {
 }
 
 # Find the package OPF file in an EPUB.
-export def find_opf_in_epub []: [
-  path -> path
-] {
+export def find_opf_in_epub []: path -> oneof<nothing, path> {
   let epub = $in
   # Apparently the OPF can just reside at the top-level too...
   # let opf_directories = ["OPS" "OEBPS"]
@@ -1567,9 +1565,7 @@ export def find_opf_in_epub []: [
 }
 
 # Find the NCX file in an EPUB.
-export def find_ncx_in_epub []: [
-  path -> path
-] {
+export def find_ncx_in_epub []: path -> oneof<nothing, path> {
   let epub = $in
   # Apparently the OPF can just reside at the top-level too...
   # let opf_directories = ["OPS" "OEBPS"]
@@ -1595,9 +1591,7 @@ export def find_ncx_in_epub []: [
 # Only looks in the OPS and OEBPS directories and their subdirectories.
 export def find_file_in_epub [
   file: string # The name of the file to find.
-]: [
-  path -> path
-] {
+]: path -> oneof<nothing, path> {
   let epub = $in
   let content_directories = ["OPS" "OEBPS"]
   let file_components = $file | path parse
@@ -1629,9 +1623,7 @@ export def find_file_in_epub [
 # I should probably use exiftool for PDFs and just parse the metadata.opf file out of EPUBs directly.
 export def extract_ebook_metadata [
   working_directory: directory # The scratch-space directory to use
-]: [
-  path -> record
-] {
+]: path -> oneof<nothing, record> {
   let file = $in
   let file_type = $file | path parse | get extension | str lowercase
   let metadata = (
@@ -1700,7 +1692,7 @@ export def embed_ebook_metadata [
   working_directory: directory
   # todo Support embedding a cover.
   # --cover: path # Cover file to embed in the ebook.
-]: [record -> path] {
+]: record -> oneof<nothing, path> {
   let book_metadata = $in
   let file_type = $file | path parse | get extension | str lowercase
 
@@ -2372,11 +2364,7 @@ export def fetch_book_metadata [
 # Export the book, OPF, and cover files to a directory named after the book
 export def export_book_to_directory [
   working_directory: path
-]: [
-  record<book: path, cover: path, opf: record>
-  ->
-  record<book: path, cover: path, opf: path>
-] {
+]: record<book: path, cover: path, opf: record> -> oneof<nothing, record<book: path, cover: path, opf: path>> {
   let input = $in
   let title = (
     $input.opf

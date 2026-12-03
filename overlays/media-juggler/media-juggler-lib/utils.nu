@@ -93,7 +93,7 @@ export def standardize_title []: string -> string {
 }
 
 # Calculate the SHA3-512 checksum for a file using rhash.
-export def hash_sha3_512 []: [string -> string] {
+export def hash_sha3_512 []: oneof<nothing, string> -> string {
   # File for which to generate the checksum.
   let file = $in
   if ($file | is-empty) {
@@ -129,7 +129,7 @@ export def hash_sha3_512 []: [string -> string] {
 }
 
 # Calculate the BLAKE3 checksum for a file using the b3sum utility.
-export def hash_blake3 []: [string -> string] {
+export def hash_blake3 []: oneof<nothing, string> -> string {
   # File for which to generate the checksum.
   let file = $in
   if ($file | is-empty) {
@@ -286,9 +286,7 @@ export def retry_download [
   destination: path # The path to save the downloaded file to
   retries: int # The number of retries to perform
   delay: duration # The amount of time to wait between successive executions of the request closure
-]: [
-  nothing -> path
-] {
+]: nothing -> oneof<nothing, path> {
   for attempt in 1..($retries - 1) {
     try {
       do $download_request | save --force $destination

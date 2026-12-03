@@ -19,7 +19,7 @@ export def "ssh rm" []: path -> nothing {
 }
 
 # Determine if a path is meant for SSH, i.e. it starts with "server:"
-export def is_ssh_path []: path -> bool {
+export def is_ssh_path []: oneof<nothing, path> -> bool {
   let input = $in
   if ($input | is-empty) {
     return false
@@ -35,7 +35,7 @@ export def is_ssh_path []: path -> bool {
 }
 
 # Split an SSH path into the server and path elements
-export def split_ssh_path []: path -> oneof<nothing, record<server: string, path: path>> {
+export def split_ssh_path []: oneof<nothing, path> -> oneof<nothing, record<server: string, path: path>> {
   let input = $in
   if ($input | is-empty) {
     return null

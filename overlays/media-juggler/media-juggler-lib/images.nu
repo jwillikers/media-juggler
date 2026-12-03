@@ -6,9 +6,7 @@ use archives.nu *
 use constants.nu *
 
 # Get a hash of an image file's image data with ImageMagick
-export def image_data_hash []: [
-  path -> string
-] {
+export def image_data_hash []: path -> oneof<nothing, string> {
   let image = $in
   let result = do {^magick identify -quiet -format "%#" $image} | complete
   if $result.exit_code != 0 {
@@ -23,9 +21,7 @@ export def image_data_hash []: [
 # ImageMagick's phash metric works regardless of differences in image resolution.
 export def compare_image_phash [
   image2: path
-]: [
-  path -> record<pixels_different: float, difference: float>
-] {
+]: path -> oneof<nothing, record<pixels_different: float, difference: float>> {
   # ImagickMagick is normalizing the PHASH, causing images to appear the similar when they are actually quite different.
   # https://github.com/ImageMagick/ImageMagick/issues/8759
   # todo Switch to perceptualdiff CLI?
@@ -62,9 +58,7 @@ export def odiff_same_image [
 # Determines whether two image files are the same image.
 export def same_image [
   image2: path
-]: [
-  path -> bool
-] {
+]: path -> oneof<nothing, bool> {
   let image1 = $in
   if not (($image1 | path exists) and ($image2 | path exists)) {
     return null

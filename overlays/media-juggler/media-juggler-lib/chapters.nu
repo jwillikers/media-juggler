@@ -165,7 +165,7 @@ export def chapters_from_musicbrainz_release_media []: table -> string {
 # Libro.fm: Title - Track <x>
 # Audible: Chapter <x>
 #
-export def has_default_chapters []: table<index: int, title: string, duration: duration> -> bool {
+export def has_default_chapters []: oneof<nothing, list, table<index: int, title: string, duration: duration>> -> bool {
     let chapters = $in
     if ($chapters | is-empty) {
         return false

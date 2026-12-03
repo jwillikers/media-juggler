@@ -196,7 +196,7 @@ export def tag_audiobook [
   --api-requests-per-second: int = 3 # The number of API requests to make per second. AcoustID only permits up to three requests per second.
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 1sec # The interval between successive attempts when there is a failure
-]: list<path> -> oneof<nothing, record<book: record, tracks: table>> {
+]: oneof<nothing, list, list<path>> -> oneof<nothing, record<book: record, tracks: table>> {
   let audiobook_files = $in
   if ($audiobook_files | is-empty) {
     log error "No audiobook files provided!"
@@ -488,7 +488,7 @@ export def tag_audiobook [
 }
 
 # Filter and sort audiobooks based on the chapters tag, returning only the audiobooks which have the highest chapters count
-export def audiobooks_with_the_highest_voted_chapters_tag []: table<id: string, tags: table<name: string, count: int>> -> oneof<nothing, list<string>> {
+export def audiobooks_with_the_highest_voted_chapters_tag []: oneof<nothing, list, table<id: string, tags: table<name: string, count: int>>> -> oneof<nothing, list<string>> {
   let candidates = $in
   if ($candidates | is-empty) {
     return null

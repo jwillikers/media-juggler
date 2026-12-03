@@ -1411,3 +1411,11 @@ export def test_artist_credit_to_string_baccano_vol_1 [] {
   let expected = "Ryohgo Narita read by Michael Butler Murray"
   assert equal ($input | artist_credit_to_string) $expected
 }
+
+export def test_parse_series_from_musicbrainz_release_recordings_without_relations [] {
+  let input = {
+    title: "Baccano!, Vol. 1"
+    media: [[tracks]; [[[recording]; [{id: "1", title: "Part 1"}]]]]
+  }
+  assert equal ($input | parse_series_from_musicbrainz_release) []
+}

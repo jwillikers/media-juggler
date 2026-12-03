@@ -158,7 +158,7 @@ export def from_language_code [
 # Genres and tags are then sorted by count from highest to lowest and then by name
 #
 # Any genres in the input table will be in the output genres table.
-export def parse_genres_and_tags []: record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> -> oneof<nothing, record<genres: table<name: string, count: int>, tags: table<name: string, count: int>>> { # record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> -> record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> {
+export def parse_genres_and_tags []: oneof<nothing, record<genres: table<name: string, count: int>, tags: table<name: string, count: int>>> -> oneof<nothing, record<genres: table<name: string, count: int>, tags: table<name: string, count: int>>> { # record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> -> record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> {
   let input = $in
   if ($input | is-empty) {
     return null

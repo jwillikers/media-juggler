@@ -308,11 +308,7 @@ export def log_optimization_performance [
   $input
 }
 
-export def get_smallest_from_optimization_result []: [
-  record<original_file: path, optimized_file: path, original_size: filesize, optimized_size: filesize, percent_difference: float, duration: duration>
-  ->
-  path
-] {
+export def get_smallest_from_optimization_result []: record<original_file: path, optimized_file: path, original_size: filesize, optimized_size: filesize, percent_difference: float, duration: duration> -> oneof<nothing, path> {
   let input = $in
   if ($input.optimized_file | is-empty) {
     log error $"Optimization function errored attempting to optimize the file (ansi yellow)($input.original_file)(ansi reset)"
@@ -361,9 +357,7 @@ export def optimize_zip [
 # Compare two PDFs for differences with diff-pdf
 export def compare_pdf [
   pdf2: path # PDF to compare
-]: [
-  path -> bool
-] {
+]: path -> oneof<nothing, bool> {
   let pdf1 = $in
   log debug $"Running command: '^diff-pdf (ansi yellow)($pdf1)(ansi reset) (ansi yellow)($pdf2)(ansi reset)'"
   let result = do {
@@ -383,9 +377,7 @@ export def compare_pdf [
 export def compare_pdf_pages [
   pdf2: path # PDF to compare
   working_directory: path
-]: [
-  path -> list<int>
-] {
+]: path -> oneof<nothing, list<int>> {
   let pdf1 = $in
   # todo Compare PDFs using raw image data from pdftoppm
   # Use -freetype yes?
@@ -449,9 +441,7 @@ export def optimize_pdf_pdfsizeopt [
   working_directory: path # Working directory
   # todo Add option to control image optimizers?
   # ...args: string # Command-line options
-]: [
-  path -> path
-] {
+]: path -> oneof<nothing, path> {
   let original_pdf = $in
   mkdir $working_directory
   let working_directory = $working_directory | path expand

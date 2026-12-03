@@ -147,7 +147,7 @@ export def fetch_release_ids_by_acoustid_fingerprints [
 #
 # Returns the releases to which all tracks belong.
 # export def determine_releases_from_acoustid_fingerprint_matches []: table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table>> -> list<string> {
-export def determine_releases_from_acoustid_fingerprint_matches []: table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> -> oneof<nothing, list<string>> {
+export def determine_releases_from_acoustid_fingerprint_matches []: oneof<nothing, list, table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>>> -> oneof<nothing, list<string>> {
 # table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> -> list<string>
   let tracks = $in
   if ($tracks | is-empty) {
@@ -178,7 +178,7 @@ export def submit_acoustid_fingerprints [
   user_key: string # The user's API key for the AcoustID server
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: table<index: int, musicbrainz_recording_id: string, duration: duration, fingerprint: string, title: string, track_artist_credit: string, disc_number: int, release_title: string, release_artist_credit: string, release_date: datetime, bit_rate: int, file_format: string> -> oneof<nothing, table<index: int, submission_id: string, submission_status: string>> {
+]: table<index: int, musicbrainz_recording_id: string, duration: duration, fingerprint: string, title: string, track_artist_credit: string, disc_number: int, release_title: string, release_artist_credit: string, release_date: datetime, bit_rate: int, file_format: string> -> oneof<nothing, table<index: string, id: int, status: string>> {
   let fingerprints = $in
   # log debug "submit_acoustid_fingerprints: Begin"
   # log debug $"fingerprints: ($fingerprints)"
@@ -331,7 +331,7 @@ export def get_musicbrainz_ids_by_acoustid [
   --api-requests-per-second: int = 3 # The number of API requests to make per second. AcoustID only permits up to three requests per second.
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 1sec # The interval between successive attempts when there is a failure
-]: record<book: record, tracks: table> -> oneof<nothing, record<book: record, tracks: table>> {
+]: oneof<nothing, record<book: record, tracks: table>> -> oneof<nothing, record<book: record, tracks: table>> {
   let metadata = $in
   if ($metadata | is-empty) or "tracks" not-in $metadata or ($metadata.tracks | is-empty) {
     return null
