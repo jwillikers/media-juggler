@@ -455,14 +455,14 @@ export def optimize_pdf_pdfsizeopt [
   let output_pdf = mktemp --suffix ".pso-streams.pdf" --tmpdir-path $working_directory
 
   # Optimize streams
-  log debug $"Optimizing streams with pdfsizeopt: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'"
+  log debug $"Optimizing streams with pdfsizeopt: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'"
   let start = date now
   let result = do {
-    ^systemd-inhibit --what=sleep:shutdown --who="Media Juggler" --why="Running expensive file optimizations" pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes $"--tmp-dir=($tmp_dir)" $input_pdf $output_pdf
+    ^systemd-inhibit --what=sleep:shutdown --who="Media Juggler" --why="Running expensive file optimizations" pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 $"--tmp-dir=($tmp_dir)" $input_pdf $output_pdf
   } | complete
   let duration = (date now) - $start
   if $result.exit_code != 0 {
-    log error $"Error running: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+    log error $"Error running: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
     rm --force $output_pdf
     rm --force --recursive $tmp_dir
     cd -
@@ -482,7 +482,7 @@ export def optimize_pdf_pdfsizeopt [
         $input_pdf
       }
     } else {
-      log error $"PDF image data changed when optimizing streams with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+      log error $"PDF image data changed when optimizing streams with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
       log debug "Determining which pages changed in the PDF"
       let pages_directory = mktemp --directory --tmpdir-path $working_directory "pdfsizeopt_streams_pages.XXXXXXXXXX"
       let differing_pages = $input_pdf | compare_pdf_pages $output_pdf $pages_directory
@@ -498,14 +498,14 @@ export def optimize_pdf_pdfsizeopt [
 
   # Optimize fonts
   let output_pdf = mktemp --suffix ".pso-fonts.pdf" --tmpdir-path $working_directory
-  log debug $"Optimizing fonts with pdfsizeopt: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'"
+  log debug $"Optimizing fonts with pdfsizeopt: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'"
   let start = date now
   let result = do {
-    ^systemd-inhibit --what=sleep:shutdown --who="Media Juggler" --why="Running expensive file optimizations" pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no $"--tmp-dir=($tmp_dir)" $input_pdf $output_pdf
+    ^systemd-inhibit --what=sleep:shutdown --who="Media Juggler" --why="Running expensive file optimizations" pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 $"--tmp-dir=($tmp_dir)" $input_pdf $output_pdf
   } | complete
   let duration = (date now) - $start
   if $result.exit_code != 0 {
-    log error $"Error running: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+    log error $"Error running: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
     rm --force $output_pdf
     rm --force --recursive $tmp_dir
     cd -
@@ -528,8 +528,8 @@ export def optimize_pdf_pdfsizeopt [
         $input_pdf
       }
     } else {
-      log error $"PDF image data changed when optimizing fonts with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
-      log error $"PDF image data changed when optimizing fonts with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+      log error $"PDF image data changed when optimizing fonts with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+      log error $"PDF image data changed when optimizing fonts with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
       log debug "Determining which pages changed in the PDF"
       let pages_directory = mktemp --directory --tmpdir-path $working_directory "pdfsizeopt_fonts_pages.XXXXXXXXXX"
       let differing_pages = $input_pdf | compare_pdf_pages $output_pdf $pages_directory
@@ -539,14 +539,14 @@ export def optimize_pdf_pdfsizeopt [
         log error $"Differing pages are: (ansi purple)($differing_pages)(ansi reset)"
       }
 
-      log debug $"Running command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'"
+      log debug $"Running command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'"
       let start = date now
       let result = do {
-        ^systemd-inhibit --what=sleep:shutdown --who="Media Juggler" --why="Running expensive file optimizations" pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --do-regenerate-all-fonts=no --do-unify-fonts=no $"--tmp-dir=($tmp_dir)" $input_pdf $output_pdf
+        ^systemd-inhibit --what=sleep:shutdown --who="Media Juggler" --why="Running expensive file optimizations" pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --do-regenerate-all-fonts=no --do-unify-fonts=no $"--tmp-dir=($tmp_dir)" $input_pdf $output_pdf
       } | complete
       let duration = (date now) - $start
       if $result.exit_code != 0 {
-        log error $"Error running: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+        log error $"Error running: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
         rm --force $output_pdf
         rm --force --recursive $tmp_dir
         cd -
@@ -568,7 +568,7 @@ export def optimize_pdf_pdfsizeopt [
           $input_pdf
         }
       } else {
-        log error $"PDF image data changed when optimizing fonts with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+        log error $"PDF image data changed when optimizing fonts with pdfsizeopt using the command: '^pdfsizeopt --do-optimize-fonts=yes --do-optimize-images=no --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --do-regenerate-all-fonts=no --do-unify-fonts=no --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
         log debug "Determining which pages changed in the PDF"
         let pages_directory = mktemp --directory --tmpdir-path $working_directory "pdfsizeopt_fonts_no_unify_no_regenerate_pages.XXXXXXXXXX"
         let differing_pages = $input_pdf | compare_pdf_pages $output_pdf $pages_directory
@@ -592,7 +592,7 @@ export def optimize_pdf_pdfsizeopt [
   } | complete
   let duration = (date now) - $start
   if $result.exit_code != 0 {
-    log error $"Error running: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=no --do-optimize-streams=yes --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
+    log error $"Error running: '^pdfsizeopt --do-optimize-fonts=no --do-optimize-images=yes --do-optimize-streams=no --use-image-optimizer=media_juggler_png_optimizer,imgdataopt,jbig2 --tmp-dir (ansi yellow)($tmp_dir)(ansi reset) (ansi yellow)($input_pdf)(ansi reset) (ansi yellow)($output_pdf)(ansi reset)'\nstderr: ($result.stderr)\nstdout: ($result.stdout)"
     rm --force $output_pdf
     rm --force --recursive $tmp_dir
     cd -
