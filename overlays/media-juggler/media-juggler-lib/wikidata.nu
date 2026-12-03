@@ -1009,7 +1009,7 @@ export def wikidata_search_editions_by_comic_vine_id [
 export def wikidata_get_edition_identifiers [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: string -> oneof<nothing, list<string>> {
+]: string -> oneof<nothing, record> {
   let wikidata_edition_id = $in
   for var in [WIKIDATA_USERNAME MEDIA_JUGGLER_WIKIDATA_ACCESS_TOKEN] {
     if ($env | get --optional $var | is-empty) {
