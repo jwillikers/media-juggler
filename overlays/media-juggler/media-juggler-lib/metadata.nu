@@ -1,6 +1,6 @@
 # Functions for normalizing metadata such as languages, genres, and tags
 
-use std log
+use std/log
 
 use constants.nu *
 
@@ -23,9 +23,9 @@ export def sanitize_genres_or_tags [
   }
 
   $tags | reduce --fold [] {|tag acc|
-    let lowercase_tag = $tag | str downcase
+    let lowercase_tag = $tag | str lowercase
     let matching_tags = $allowlist | where {|allowed_tag|
-      (($allowed_tag.name | str downcase) == $lowercase_tag) or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str downcase)})
+      (($allowed_tag.name | str lowercase) == $lowercase_tag) or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str lowercase)})
     }
     if ($matching_tags | is-empty) {
       log debug $"Ignoring tag/genre: (ansi purple)($tag)(ansi reset)"
@@ -158,7 +158,7 @@ export def from_language_code [
 # Genres and tags are then sorted by count from highest to lowest and then by name
 #
 # Any genres in the input table will be in the output genres table.
-export def parse_genres_and_tags []: record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> -> record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> { # record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> -> record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> {
+export def parse_genres_and_tags []: oneof<nothing, record<genres: table<name: string, count: int>, tags: table<name: string, count: int>>> -> oneof<nothing, record<genres: table<name: string, count: int>, tags: table<name: string, count: int>>> { # record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> -> record<genres: table<name: string, count: int>, tags: table<name: string, count: int>> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -190,9 +190,9 @@ export def parse_genres_and_tags []: record<genres: table<name: string, count: i
           $input
           | get --optional genres
           | reduce --fold [] {|tag acc|
-            let lowercase_tag = $tag.name | str downcase
+            let lowercase_tag = $tag.name | str lowercase
             let matching_tags = $genre_allowlist | where {|allowed_tag|
-              ($allowed_tag.name | str downcase) == $lowercase_tag or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str downcase)})
+              ($allowed_tag.name | str lowercase) == $lowercase_tag or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str lowercase)})
             }
             if ($matching_tags | is-empty) {
               log debug $"Ignoring genre: (ansi purple)($tag.name)(ansi reset)"
@@ -225,9 +225,9 @@ export def parse_genres_and_tags []: record<genres: table<name: string, count: i
     $input.tags
     # | select name count
     | reduce --fold [] {|tag acc|
-      let lowercase_tag = $tag.name | str downcase
+      let lowercase_tag = $tag.name | str lowercase
       let matching_tags = $genre_allowlist | where {|allowed_tag|
-        (($allowed_tag.name | str downcase) == $lowercase_tag) or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str downcase)})
+        (($allowed_tag.name | str lowercase) == $lowercase_tag) or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str lowercase)})
       }
       if ($matching_tags | is-empty) {
         log debug $"Ignoring genre: (ansi purple)($tag.name)(ansi reset)"
@@ -250,9 +250,9 @@ export def parse_genres_and_tags []: record<genres: table<name: string, count: i
     $input.tags
     # | select name count
     | reduce --fold [] {|tag acc|
-      let lowercase_tag = $tag.name | str downcase
+      let lowercase_tag = $tag.name | str lowercase
       let matching_tags = $tag_allowlist | where {|allowed_tag|
-        (($allowed_tag.name | str downcase) == $lowercase_tag) or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str downcase)})
+        (($allowed_tag.name | str lowercase) == $lowercase_tag) or ($allowed_tag.aliases | any {|alias| $lowercase_tag == ($alias | str lowercase)})
       }
       if ($matching_tags | is-empty) {
         log debug $"Ignoring tag: (ansi purple)($tag.name)(ansi reset)"

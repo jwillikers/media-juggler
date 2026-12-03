@@ -5,7 +5,7 @@
 # todo Consider using bragibooks instead: https://github.com/djdembeck/bragibooks
 # tone can rename files as needed
 
-use std log
+use std/log
 use media-juggler-lib *
 
 export const supported_file_extensions = ["flac" "m4a" "m4b" "mp3" "mp4" "oga" "ogg" "opus" "wav" "zip"]

@@ -1,9 +1,9 @@
 # Functions for probing and converting audio files
 
-use std log
+use std/log
 
 # Determine of the embedded cover in a video stream is set incorrectly
-export def has_bad_video_stream []: record<streams: table, format: record> -> bool {
+export def has_bad_video_stream []: oneof<nothing, record<streams: table, format: record>> -> bool {
   let ffprobe_output = $in
   if ($ffprobe_output | is-empty) {
     return false
@@ -42,7 +42,7 @@ export def remove_video_stream [
 }
 
 # Parse the container and audio codec from ffprobe's output
-export def parse_container_and_audio_codec_from_ffprobe_output []: record<streams: table, format: record> -> record<audio_codec: string, container: string, audio_channel_layout: string> {
+export def parse_container_and_audio_codec_from_ffprobe_output []: oneof<nothing, record<streams: table, format: record>> -> oneof<nothing, record<audio_codec: string, container: string, audio_channel_layout: string>> {
   let ffprobe_output = $in
   if ($ffprobe_output | is-empty) {
     log error "No ffprobe output"
@@ -80,7 +80,7 @@ export def parse_container_and_audio_codec_from_ffprobe_output []: record<stream
 }
 
 # Parse the output from the ffprobe command
-export def parse_ffprobe_output []: record<streams: table, format: record> -> record<audio_streams: table, video_streams: table, format: record<format_name: string, format_long_name: string>> {
+export def parse_ffprobe_output []: record<streams: table, format: record> -> oneof<nothing, record<audio_streams: table, video_streams: table, format: record<format_name: string, format_long_name: string>>> {
   let ffprobe_output = $in
   let streams = $ffprobe_output | get --optional streams
   if ($streams | is-empty) {
@@ -210,7 +210,7 @@ export def ffmpeg_transcode_to_opus [
 # Parse the bit rate of an audio file from the output of the ffprobe command.
 #
 # Returns an integer representing the bit rate in kbit/s or null if there is a parsing error.
-export def parse_ffprobe_audio_bit_rate []: [record<streams: table, format: record> -> int] {
+export def parse_ffprobe_audio_bit_rate []: oneof<nothing, record<streams: table, format: record>> -> oneof<nothing, int> {
   let ffprobe_output = $in
   if ($ffprobe_output | is-empty) {
     log error "parse_ffprobe_audio_bit_rate: provided ffprobe output is empty"
@@ -243,7 +243,7 @@ export def parse_ffprobe_audio_bit_rate []: [record<streams: table, format: reco
 }
 
 # Get the bit rate of an audio file in kbit/s from the output of the file command.
-export def parse_file_audio_bit_rate []: [string -> int] {
+export def parse_file_audio_bit_rate []: oneof<nothing, string> -> oneof<nothing, int> {
   let file_output = $in
   if ($file_output | is-empty) {
     return null
@@ -268,7 +268,7 @@ export def parse_file_audio_bit_rate []: [string -> int] {
 # Parse the audio format of a media file from the output of the ffprobe command.
 #
 # Returns the format of the file from ffprobe or null if there is a parse error.
-export def parse_ffprobe_file_format []: [record -> int] {
+export def parse_ffprobe_file_format []: oneof<nothing, record> -> oneof<nothing, string> {
   let ffprobe_output = $in
   if ($ffprobe_output | is-empty) {
     log error "parse_ffprobe_file_format: provided ffprobe output is empty"
@@ -286,7 +286,7 @@ export def parse_ffprobe_file_format []: [record -> int] {
   }
   let file_format = (
     if $file_format == "mov,mp4,m4a,3gp,3g2,mj2" {
-      let compatible_brands = $format.tags.compatible_brands | str downcase | split row " "
+      let compatible_brands = $format.tags.compatible_brands | str lowercase | split row " "
       if "m4a" in $compatible_brands {
         "m4a"
       } else if "m4b" in $compatible_brands {

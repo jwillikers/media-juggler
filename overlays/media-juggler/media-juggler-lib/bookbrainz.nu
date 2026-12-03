@@ -1,6 +1,6 @@
 # Functions for querying BookBrainz
 
-use std log
+use std/log
 
 use constants.nu *
 use utils.nu *
@@ -9,7 +9,7 @@ use utils.nu *
 export def bookbrainz_search_editions_by_isbn [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> table] {
+]: string -> oneof<nothing, table> {
   let isbn = $in | str replace --all "-" ""
   # todo Not sure how ISBNs are set in BB might effect the search.
   # Might have to search with and without hyphens.
@@ -46,7 +46,7 @@ export def bookbrainz_search_editions_by_isbn [
 export def bookbrainz_get_edition_identifiers [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> table] {
+]: string -> oneof<nothing, table> {
   let bookbrainz_edition_id = $in
   let bookbrainz_api_edition_identifiers_url = $"https://api.bookbrainz.org/1/edition/($bookbrainz_edition_id)/identifiers"
   let request = {

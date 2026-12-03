@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-use std log
+use std/log
 
 # Get a hash of an image file's image data with ImageMagick
 export def image_data_hash []: [

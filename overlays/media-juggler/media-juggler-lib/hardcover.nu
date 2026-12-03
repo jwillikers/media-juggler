@@ -1,6 +1,6 @@
 # Functions for querying the Hardcover API
 
-use std log
+use std/log
 
 use constants.nu *
 use metadata.nu *
@@ -56,7 +56,7 @@ export def hardcover_search_editions_by_exact_field [
   type: string # The identifier or field type, which is can be one of asin, isbn_10, isbn_13, id (which is the Hardcover edition ID)
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> table] {
+]: string -> oneof<nothing, table> {
   let id = $in | str replace --all "-" ""
   if ($env | get --optional MEDIA_JUGGLER_HARDCOVER_API_TOKEN | is-empty) {
     log error "The environment variable MEDIA_JUGGLER_HARDCOVER_API_TOKEN must be set to a Hardcover API key to search by ISBN."
@@ -177,7 +177,7 @@ export def hardcover_search_editions_by_exact_field [
 export def hardcover_cover_art_url [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> string] {
+]: string -> oneof<nothing, string> {
   let edition_id = $in | str replace --all "-" ""
   if ($env | get --optional MEDIA_JUGGLER_HARDCOVER_API_TOKEN | is-empty) {
     log error "The environment variable MEDIA_JUGGLER_HARDCOVER_API_TOKEN must be set to a Hardcover API key to search by ISBN."
@@ -246,7 +246,7 @@ export def get_hardcover_edition [
   cache: closure
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> record] {
+]: string -> oneof<nothing, record> {
   let id = $in | str replace --all "-" ""
   if ($env | get --optional MEDIA_JUGGLER_HARDCOVER_API_TOKEN | is-empty) {
     log error "The environment variable MEDIA_JUGGLER_HARDCOVER_API_TOKEN must be set to a Hardcover API key to search by ISBN."
@@ -488,7 +488,7 @@ export def parse_hardcover_edition [
   genres_to_age_rating_map: table<genres: list<string>, comic_info_age_rating: string, metron_info_age_rating: string> = $genre_to_age_rating_comic_info_map
   intended_public_map: table<name: string, wikidata_id: string> = $intended_public_wikidata
   intended_publics_to_age_rating_map: table<intended_publics: list<string>, comic_info_age_rating: string, metron_info_age_rating: string> = $intended_public_to_age_rating_comic_info_map
-]: [record -> record] {
+]: oneof<nothing, record> -> oneof<nothing, record> {
   let hardcover_edition = $in
   # log debug $"hardcover_edition: ($hardcover_edition)"
   if ($hardcover_edition | is-empty) {
@@ -646,7 +646,7 @@ export def parse_hardcover_edition [
         # I need a way to ensure I don't lose any tags on accident.
         # It's probably best to remove unknown tags that are likely to cause a bunch of clutter.
         $tags.tag | sanitize_genres_or_tags $the_tag_allowlist
-        # $tags.tag | str downcase
+        # $tags.tag | str lowercase
       }
     }
   )
@@ -656,7 +656,7 @@ export def parse_hardcover_edition [
       []
     } else {
       $tags | reduce --fold [] {|tag acc|
-        if ($tag | str downcase) in ($intended_public_map.name | append $intended_public_map.aliases) {
+        if ($tag | str lowercase) in ($intended_public_map.name | append $intended_public_map.aliases) {
           $acc | append $intended_public_map.name
         } else {
           $acc
@@ -688,7 +688,7 @@ export def parse_hardcover_edition [
     if ($cached_tags | is-not-empty) {
       let genres = $cached_tags | get --optional Genre
       if ($genres | is-not-empty) {
-        $genres.tag | str downcase
+        $genres.tag | str lowercase
       } else {
         []
       }
@@ -828,7 +828,7 @@ export def fetch_and_parse_hardcover_edition [
   cache: closure
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> record] {
+]: string -> oneof<nothing, record> {
   let id = $in | str replace --all "-" ""
   if ($env | get --optional MEDIA_JUGGLER_HARDCOVER_API_TOKEN | is-empty) {
     log error "The environment variable MEDIA_JUGGLER_HARDCOVER_API_TOKEN must be set to a Hardcover API key to search by ISBN."

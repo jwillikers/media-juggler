@@ -1,6 +1,6 @@
 # Functions for comic books, including ComicInfo.xml, MetronInfo.xml, and Comic Vine
 
-use std log
+use std/log
 
 use archives.nu *
 use constants.nu *
@@ -83,7 +83,7 @@ export def upsert_comic_info_content [
 # Extract the ComicInfo.xml file from an archive
 export def extract_comic_info_xml [
     working_directory: directory # The scratch-space directory to use
-]: path -> record {
+]: path -> oneof<nothing, record> {
     let archive = $in
     if not ($archive | has_comic_info) {
       return null
@@ -100,7 +100,7 @@ export def extract_comic_info_xml [
 # Extract the MetronInfo.xml file from an archive
 export def extract_metron_info_xml [
   working_directory: directory # The scratch-space directory to use
-]: path -> record {
+]: path -> oneof<nothing, record> {
   let archive = $in
   if not ($archive | has_metron_info) {
     return null
@@ -208,7 +208,7 @@ export def inject_metron_info []: [
 # todo Change the behavior to avoid overwriting anything.
 export def zip_archive_to_cbz [
   --working-directory: directory # Directory to work in
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let archive = $in
   let output_cbz = (
     {
@@ -454,7 +454,7 @@ export def parse_comic_vine_issue_and_volume []: [
 #
 # https://anansi-project.github.io/docs/comicinfo/documentation
 # https://wiki.kavitareader.com/guides/metadata/comics/
-export def from_comic_info_xml []: [record -> record] {
+export def from_comic_info_xml []: oneof<nothing, record> -> oneof<nothing, record> {
   let comic_info_xml = $in
   if ($comic_info_xml | is-empty) {
     error make {
@@ -656,7 +656,7 @@ export def from_comic_info_xml []: [record -> record] {
           if ($acc | is-empty) {
             $acc | append ($imprint | str trim)
           } else {
-            if ($imprint | str trim | str downcase) in ["llc" "inc" "inc." "ltd", "co", "company", "corporation", "corp", "limited"] {
+            if ($imprint | str trim | str lowercase) in ["llc" "inc" "inc." "ltd", "co", "company", "corporation", "corp", "limited"] {
               # This is probably a suffix for the previous imprint, so it should be included with the previous imprint rather than as its own imprint.
               let last_index  = ($acc | length) - 1
               $acc | update $last_index (($acc | last) + ", " + ($imprint | str trim))
@@ -678,7 +678,7 @@ export def from_comic_info_xml []: [record -> record] {
           if ($acc | is-empty) {
             $acc | append ($publisher | str trim)
           } else {
-            if ($publisher | str trim | str downcase) in ["llc" "inc" "inc." "ltd", "co", "company", "corporation", "corp", "limited"] {
+            if ($publisher | str trim | str lowercase) in ["llc" "inc" "inc." "ltd", "co", "company", "corporation", "corp", "limited"] {
               # This is probably a suffix for the previous imprint, so it should be included with the previous imprint rather than as its own imprint.
               let last_index  = ($acc | length) - 1
               $acc | update $last_index (($acc | last) + ", " + ($publisher | str trim))
@@ -973,7 +973,7 @@ export def comic_info_manga_value []: any -> string {
 #
 # https://anansi-project.github.io/docs/comicinfo/documentation
 # https://wiki.kavitareader.com/guides/metadata/comics/
-export def into_comic_info_xml []: [record -> record] {
+export def into_comic_info_xml []: oneof<nothing, record> -> oneof<nothing, record> {
   let data = $in
   if ($data | is-empty) {
     error make {
@@ -1210,7 +1210,7 @@ export def get_comic_vine_issue [
   cache: closure
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> record] {
+]: string -> oneof<nothing, record> {
   let comic_vine_id = $in
   let comic_vine_id = (
     if ($comic_vine_id | str starts-with "4000-") {
@@ -1261,7 +1261,7 @@ export def get_comic_vine_volume [
   cache: closure
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> record] {
+]: string -> oneof<nothing, record> {
   let comic_vine_id = $in
   let comic_vine_id = (
     if ($comic_vine_id | str starts-with "4050-") {

@@ -1,6 +1,6 @@
 # Tests for the text functions in media-juggler-lib
 
-use std assert
+use std/assert
 
 use ../media-juggler-lib *
 use helpers/fixtures.nu *

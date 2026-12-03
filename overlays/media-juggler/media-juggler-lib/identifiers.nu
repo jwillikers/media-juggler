@@ -1,6 +1,6 @@
 # Functions for parsing, validating, and converting book identifiers such as ISBNs
 
-use std log
+use std/log
 
 # Parse ISBN from text
 #
@@ -89,7 +89,7 @@ export def parse_isbn [
 }
 
 # Hyphenate an ISBN with the isbn_mask program from isbntools
-export def hyphenate_isbn []: [string -> string] {
+export def hyphenate_isbn []: string -> oneof<nothing, string> {
   let isbn = $in
   let result = do { ^isbn_mask $isbn } | complete
   if ($result.exit_code != 0) {
@@ -110,7 +110,7 @@ export def hyphenate_isbn []: [string -> string] {
 }
 
 # Validate an ISBN with the isbn_validate program from isbntools
-export def validate_isbn []: [string -> bool] {
+export def validate_isbn []: string -> oneof<nothing, bool> {
   let isbn = $in
   # When stdin isn't a terminal, isbn_validate ignores its argument and validates the ISBNs read from stdin instead.
   # Always pass the ISBN through stdin so that it behaves the same everywhere, and doesn't wait on an open stdin.
@@ -211,7 +211,7 @@ export def is_identifier_valid [
 export def identifier_into_url [
   type: string # Identifier type. See columns in book_identifiers for available types.
   --hardcover-book-slug: string # Required when the type is hardcover_edition_id
-]: [string -> string] {
+]: oneof<nothing, string> -> string {
   let id = $in
   if ($id | is-empty) {
     error make {
@@ -284,7 +284,7 @@ export def identifier_into_url [
 # When the identifier is hardcover_edition_id, the hardcover_book_slug will also be included in the result.
 export def identifier_from_url [
   type: string # Identifier type. See columns in book_identifiers for available types.
-]: [string -> record] {
+]: oneof<nothing, string> -> record {
   let url = $in
   if ($url | is-empty) {
     error make {
@@ -357,6 +357,6 @@ export def parse_audible_asin_from_url []: string -> string {
   let url = $in
   let parsed = $url | url parse
   if ($parsed.host | str starts-with "www.audible.") {
-    $parsed | get path | path parse | get stem | str upcase
+    $parsed | get path | path parse | get stem | str uppercase
   }
 }

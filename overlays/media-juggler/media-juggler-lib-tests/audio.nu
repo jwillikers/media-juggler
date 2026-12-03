@@ -1,7 +1,7 @@
 # Tests for the audio functions in media-juggler-lib
 
-use std assert
-use std log
+use std/assert
+use std/log
 
 use ../media-juggler-lib *
 
@@ -209,4 +209,10 @@ export def test_has_bad_video_stream_bad [] {
 export def test_has_bad_video_stream_good [] {
   let input = open ([$test_data_dir "ffprobe_output_m4b_aac.json"] | path join)
   assert not ($input | has_bad_video_stream)
+}
+
+# Nushell checks the declared output type when the result is assigned to a variable.
+export def test_parse_ffprobe_file_format_assigned_to_variable [] {
+  let file_format = {format: {filename: "book.mp3", format_name: "mp3"}} | parse_ffprobe_file_format
+  assert equal $file_format "mp3"
 }

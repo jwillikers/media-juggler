@@ -2,7 +2,7 @@
 
 use import-music.nu *
 
-use std assert
+use std/assert
 
 def test_beet_secrets_from_env_all_empty [] {
   let expected = {}

@@ -4,7 +4,7 @@
 # Functions prefixed with "parse_" are used to parse responses from the MusicBrainz API without making any external calls.
 # This allows using unit tests for the functions prefixed with "parse_".
 
-use std log
+use std/log
 
 use chapters.nu *
 use constants.nu *
@@ -26,7 +26,7 @@ export def fetch_release_front_cover [
   size: string = original # original, 1200, 500, or 250
   --retries: int = 3
   --retry-delay: duration = 3sec
-]: string -> path {
+]: string -> oneof<nothing, path> {
   let release_id = $in
   let url = "https://coverartarchive.org/release"
   let request = {http get --full --headers [User-Agent $user_agent] $"($url)/($release_id)"}
@@ -95,10 +95,7 @@ export def fetch_musicbrainz_release [
   ]
   --retries: int = 3
   --retry-delay: duration = 5sec
-]: [
-  string -> record
-  string -> nothing
-] {
+]: string -> oneof<nothing, record> {
   let release_id = $in
   let url = "https://musicbrainz.org/ws/2/release"
   let request = {musicbrainz_get $"($url)/($release_id)/?inc=($includes | str join '+')"}
@@ -122,10 +119,7 @@ export def fetch_musicbrainz_work [
   includes: list<string> = [series-rels genres tags url-rels]
   --retries: int = 3
   --retry-delay: duration = 5sec
-]: [
-  string -> record
-  string -> nothing
-] {
+]: string -> oneof<nothing, record> {
   let work_id = $in
   let url = "https://musicbrainz.org/ws/2/work"
   let request = {musicbrainz_get $"($url)/($work_id)/?inc=($includes | str join '+')"}
@@ -145,7 +139,7 @@ export def fetch_musicbrainz_work [
 }
 
 # Parse a MusicBrainz Work
-export def parse_musicbrainz_work []: record -> record<id: string, title: string, language: string, genres: table<name: string, count: int>, tags: table<name: string, count: int>> {
+export def parse_musicbrainz_work []: oneof<nothing, record> -> oneof<nothing, record<id: string, title: string, language: string, genres: table<name: string, count: int>, tags: table<name: string, count: int>>> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -184,10 +178,7 @@ export def fetch_musicbrainz_series [
   includes: list<string> = [series-rels genres tags]
   --retries: int = 3
   --retry-delay: duration = 5sec
-]: [
-  string -> record
-  string -> nothing
-] {
+]: string -> oneof<nothing, record> {
   let series_id = $in
   let url = "https://musicbrainz.org/ws/2/series"
   let request = {musicbrainz_get $"($url)/($series_id)/?inc=($includes | str join '+')"}
@@ -207,7 +198,7 @@ export def fetch_musicbrainz_series [
 }
 
 # Parse a MusicBrainz series
-export def parse_musicbrainz_series []: record -> record<id: string, name: string, subseries: table<id: string, name: string>, parent_series: table<id: string, name: string>, genres: table<name: string, count: int>, tags: table<name: string, count: int>> {
+export def parse_musicbrainz_series []: oneof<nothing, record> -> oneof<nothing, record<id: string, name: string, subseries: table<id: string, name: string>, parent_series: table<id: string, name: string>, genres: table<name: string, count: int>, tags: table<name: string, count: int>>> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -474,7 +465,7 @@ export def musicbrainz_get [
 }
 
 # Parse the works from MusicBrainz recording relationships
-export def parse_works_from_musicbrainz_relations []: table -> table {
+export def parse_works_from_musicbrainz_relations []: oneof<nothing, list, table> -> oneof<nothing, table> {
   let relations = $in
   if ($relations | describe) == "list<nothing>" or ($relations | is-empty) or "target-type" not-in ($relations | columns) or "type" not-in ($relations | columns) {
     return null
@@ -495,7 +486,7 @@ export def parse_contributor_by_type_from_musicbrainz_relations [
   entity: string # The type of entity, i.e. artist or label
   type: string # vocal, engineer, director, producer, recording, etc.
   attribute: string = "" # attribute to filter on, i.e "spoken vocals"
-]: list -> table<id: string, name: string> {
+]: oneof<nothing, list> -> oneof<nothing, table<id: string, name: string>> {
   let relations = $in
   if ($relations | is-empty) or "target-type" not-in ($relations | columns) or "type" not-in ($relations | columns) {
     return null
@@ -539,7 +530,7 @@ export def parse_contributor_by_type_from_musicbrainz_relations [
 # Parse contributors from MusicBrainz release, recording, and work relationships
 #
 # A table of relationships is the input.
-export def parse_contributors []: table -> table<id: string, name: string, entity: string, role: string> {
+export def parse_contributors []: oneof<nothing, list, table> -> oneof<nothing, table<id: string, name: string, entity: string, role: string>> {
   let relations = $in
   if ($relations | is-empty) or "target-type" not-in ($relations | columns) or "type" not-in ($relations | columns) {
     return null
@@ -588,10 +579,7 @@ export def parse_contributors []: table -> table<id: string, name: string, entit
 # The goal of this is to order parent series before subseries.
 # This is due to the limited series information available when querying a release from MusicBrainz.
 # Actually subseries information must be obtained through separate API calls to MusicBrainz.
-export def parse_series_from_musicbrainz_relations []: [
-  table -> nothing
-  table -> table<id: string, name: string, index: string>
-] {
+export def parse_series_from_musicbrainz_relations []: oneof<nothing, list, table> -> oneof<nothing, table<id: string, name: string, index: string>> {
   let relations = $in
   if ($relations | is-empty) or "target-type" not-in ($relations | columns) or "type" not-in ($relations | columns) {
     return []
@@ -632,14 +620,14 @@ export def parse_series_from_musicbrainz_relations []: [
         let b_length = ($b.name | str length)
         if $a_length == $b_length {
           # If they have the same name, that's really bizarre...
-          if ($a.name | str downcase) == ($b.name | str downcase) {
+          if ($a.name | str lowercase) == ($b.name | str lowercase) {
             # Someone should probably fix this.
             log warning $"Multiple series have the same name: ($a) and ($b). If this is a duplicate or erroneous, please correct it. Thanks!"
             # Sort by ID I guess...
             $a.id < $b.id
           } else {
             # Sort by the name itself.
-            ($a.name | str downcase) < ($b.name | str downcase)
+            ($a.name | str lowercase) < ($b.name | str lowercase)
           }
         } else {
           # Sort by shortest to longest name.
@@ -664,9 +652,7 @@ export def parse_series_from_musicbrainz_relations []: [
 # The goal of this is to order subseries after parent series.
 # Of course, this won't help where indices are missing or indices match.
 # Unfortunately, separate lookups for each series are necessary to determine if a series is a subseries.
-export def parse_series_from_musicbrainz_release []: [
-  record -> table<name: string, id: string, index: string, scope: string>
-] {
+export def parse_series_from_musicbrainz_release []: oneof<nothing, record> -> oneof<nothing, table<name: string, id: string, index: string, scope: string>> {
   let metadata = $in
   if ($metadata | is-empty) {
     return null
@@ -722,7 +708,7 @@ export def parse_series_from_musicbrainz_release []: [
 # The genres should also be parsed from associated series and works, but these require separate API calls.
 #
 # MusicBrainz doesn't really provide genres for audiobooks yet, so most genres are directly imported from tags.
-export def parse_genres_and_tags_from_musicbrainz_release []: record -> record<genres: table<name: string, count: int, scope: string>, tags: table<name: string, count: int, scope: string>> {
+export def parse_genres_and_tags_from_musicbrainz_release []: oneof<nothing, record> -> oneof<nothing, record<genres: table<name: string, count: int, scope: string>, tags: table<name: string, count: int, scope: string>>> {
   let metadata = $in
   if ($metadata | is-empty) {
     return null
@@ -818,7 +804,7 @@ export def parse_musicbrainz_artist_credit []: list -> table {
 }
 
 # Parse an Audible ASIN from the URL relationships in a MusicBrainz Release
-export def parse_audible_asin_from_musicbrainz_release []: record -> list<string> {
+export def parse_audible_asin_from_musicbrainz_release []: record -> oneof<nothing, list<string>> {
   let metadata = $in
   if relations not-in $metadata {
     return null
@@ -848,9 +834,7 @@ export def artist_credit_to_string []: table<joinphrase: string, name: string, a
 }
 
 # Parse the data of a MusicBrainz release
-export def parse_musicbrainz_release []: [
-  record -> record
-] {
+export def parse_musicbrainz_release []: oneof<nothing, record> -> oneof<nothing, record> {
   let metadata = $in
   if ($metadata | is-empty) {
     return null
@@ -1248,7 +1232,7 @@ export def parse_musicbrainz_release []: [
       $metadata
       | get --optional release-group.secondary-types
     )
-    | str downcase
+    | str lowercase
   )
   let total_discs = (
     if "media" in $metadata and ($metadata.media | is-not-empty) {
@@ -1259,12 +1243,12 @@ export def parse_musicbrainz_release []: [
 
   let musicbrainz_release_country = (
     if "country" in $metadata and ($metadata.country | is-not-empty) {
-      $metadata.country | str upcase
+      $metadata.country | str uppercase
     }
   )
   let musicbrainz_release_status = (
     if "status" in $metadata and ($metadata.status | is-not-empty) {
-      $metadata.status | str downcase
+      $metadata.status | str lowercase
     }
   )
 
@@ -1392,7 +1376,7 @@ export def append_to_musicbrainz_query [
   key: string
   musicbrainz_search_term: string
   --transform: closure
-]: string -> string {
+]: oneof<nothing, string> -> string {
   let query = $in
   if ($metadata | is-empty) {
     return $query
@@ -1440,7 +1424,7 @@ export def search_for_musicbrainz_release [
   use_tags: bool = false
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: record -> table {
+]: oneof<nothing, record> -> oneof<nothing, table> {
   let metadata = $in
   if ($metadata | is-empty) {
     return null

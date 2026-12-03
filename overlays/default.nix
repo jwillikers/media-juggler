@@ -11,7 +11,26 @@
       ];
     });
   };
-  m4b-tool = inputs.m4b-tool.overlay;
+  m4b-tool =
+    final: prev:
+    let
+      upstream = inputs.m4b-tool.overlay final prev;
+    in
+    {
+      # m4b-tool uses PHP 8.2, which is EOL and was removed in NixOS 26.11.
+      m4b-tool =
+        (upstream.m4b-tool.override {
+          php82 = final.php83;
+          php82Packages = final.php83Packages;
+        }).overrideAttrs
+          (prevAttrs: {
+            # PHP 8.3 reports an error when stty isn't in the PATH.
+            postFixup = prevAttrs.postFixup + ''
+              substituteInPlace $out/bin/m4b-tool \
+                --replace-fail "export PATH=" "export PATH=${final.coreutils}/bin:"
+            '';
+          });
+    };
   isbnlib2 = final: prev: {
     pythonPackagesOverlays = (prev.pythonPackagesOverlays or [ ]) ++ [
       (python-final: _python-prev: {
@@ -40,9 +59,8 @@
     isbntools = prev.callPackage ./isbntools/package.nix { };
     jpeg2png = prev.callPackage ./jpeg2png/package.nix { };
     jpegli = prev.callPackage ./jpegli/package.nix { };
-    ghostscript_9_05_headless = prev.callPackage ./ghostscript_9_05_headless/package.nix { };
     media-juggler = prev.callPackage ./media-juggler/package.nix {
-      inherit media-juggler-png-optimizer;
+      inherit media-juggler-png-optimizer pdfsizeopt;
     };
     media-juggler-png-optimizer = prev.callPackage ./media-juggler-png-optimizer/package.nix { };
     minuimus = prev.callPackage ./minuimus/package.nix {

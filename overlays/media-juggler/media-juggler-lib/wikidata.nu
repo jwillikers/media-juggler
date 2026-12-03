@@ -1,6 +1,6 @@
 # Functions for querying Wikidata
 
-use std log
+use std/log
 
 use constants.nu *
 use identifiers.nu *
@@ -13,7 +13,7 @@ use utils.nu *
 export def wikidata_search_editions_by_isbn [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> list<string>] {
+]: string -> oneof<nothing, list<string>> {
   let isbn = $in | hyphenate_isbn
   if ($isbn | is-empty) {
     log error $"Error hyphenating ISBN (ansi yellow)($isbn)(ansi reset)"
@@ -79,7 +79,7 @@ export def fetch_wikidata_edition_and_works_metadata [
   cache: closure
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> record] {
+]: oneof<nothing, string> -> oneof<nothing, record> {
   let wikidata_edition_id = $in
 
   if ($wikidata_edition_id | is-empty) {
@@ -190,7 +190,7 @@ export def parse_wikidata_edition_and_works_metadata [
   intended_public_map: table<name: string, wikidata_id: string> = $intended_public_wikidata
   intended_publics_to_age_rating_map: table<intended_publics: list<string>, comic_info_age_rating: string, metron_info_age_rating: string> = $intended_public_to_age_rating_comic_info_map
   language_codes_map: table = $iso_language_codes_map
-]: [record -> record] {
+]: record -> oneof<nothing, record> {
   let edition_and_works = $in
   let edition = $edition_and_works.edition
   let works = $edition_and_works | get --optional works
@@ -606,7 +606,7 @@ export def process_wikidata_edition_and_works_metadata [
   cache: closure
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [record -> record] {
+]: record -> oneof<nothing, record> {
   let metadata = $in
 
   if ($wikidata_language_code | str length) != 2 {
@@ -790,7 +790,7 @@ export def wikidata_search_editions_by_checksum [
   file_size: filesize # The size of the file
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> list<string>] {
+]: oneof<nothing, string> -> oneof<nothing, list<string>> {
   let checksum = $in
   if ($checksum | is-empty) {
     log error "No checksum provided!"
@@ -856,12 +856,12 @@ export def wikidata_search_editions_by_checksum [
     try {
       retry_http $request $retries $retry_delay
     } catch {|error|
-      log error $"Error getting Wikidata edition by the ($type | str upcase) checksum ($checksum) from (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($error.debug)"
+      log error $"Error getting Wikidata edition by the ($type | str uppercase) checksum ($checksum) from (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($error.debug)"
       return null
     }
   )
   if ($response.status != 200) {
-    log error $"HTTP error (ansi red)($response.status)(ansi reset) searching for Wikidata editions with the ($type | str upcase) checksum ($checksum) with SPARQL query ($sparql_query) at (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($response.body)"
+    log error $"HTTP error (ansi red)($response.status)(ansi reset) searching for Wikidata editions with the ($type | str uppercase) checksum ($checksum) with SPARQL query ($sparql_query) at (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($response.body)"
     return null
   }
   let bindings = $response.body | from json | get results.bindings
@@ -884,7 +884,7 @@ export def wikidata_search_editions_by_checksum [
 export def wikidata_search_editions_by_asin [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> list<string>] {
+]: string -> oneof<nothing, list<string>> {
   let asin = $in
   for var in [WIKIDATA_USERNAME MEDIA_JUGGLER_WIKIDATA_ACCESS_TOKEN] {
     if ($env | get --optional $var | is-empty) {
@@ -946,7 +946,7 @@ export def wikidata_search_editions_by_asin [
 export def wikidata_search_editions_by_comic_vine_id [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> list<string>] {
+]: string -> oneof<nothing, list<string>> {
   let comic_vine_id = $in
   let comic_vine_id = (
     if ($comic_vine_id | str starts-with "4000-") {
@@ -1009,7 +1009,7 @@ export def wikidata_search_editions_by_comic_vine_id [
 export def wikidata_get_edition_identifiers [
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: [string -> list<string>] {
+]: string -> oneof<nothing, record> {
   let wikidata_edition_id = $in
   for var in [WIKIDATA_USERNAME MEDIA_JUGGLER_WIKIDATA_ACCESS_TOKEN] {
     if ($env | get --optional $var | is-empty) {

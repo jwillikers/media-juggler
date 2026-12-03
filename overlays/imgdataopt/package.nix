@@ -2,6 +2,7 @@
   stdenv,
   lib,
   fetchFromGitHub,
+  python3,
   unstableGitUpdater,
   zlib,
 }:
@@ -15,6 +16,12 @@ stdenv.mkDerivation {
     rev = "5906ee33826d090e470889b82fdac8f1a0e7c673";
     hash = "sha256-Fd2mQLVzx2PdWlPFDCTz4PsBPgMbB8X7DkCvGKoCMwc=";
   };
+
+  patches = [
+    # Rows were misdecoded when the first row of a PNG uses the Up filter.
+    # pdfsizeopt passes such PNGs, which corrupted images such as soft masks.
+    ./fix-up-filter-in-first-row.patch
+  ];
 
   postPatch = ''
     substituteInPlace Makefile \
@@ -31,6 +38,16 @@ stdenv.mkDerivation {
     install -Dm0755 imgdataopt.lz $out/bin/imgdataopt
     ln -sr $out/bin/imgdataopt $out/bin/sam2p
     runHook postInstall
+  '';
+
+  doInstallCheck = true;
+
+  nativeInstallCheckInputs = [ python3 ];
+
+  installCheckPhase = ''
+    runHook preInstallCheck
+    python3 ${./test-up-filter-in-first-row.py} $out/bin/imgdataopt "$TMPDIR"
+    runHook postInstallCheck
   '';
 
   passthru = {

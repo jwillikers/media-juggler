@@ -1,7 +1,7 @@
 # Tests for the hardcover functions in media-juggler-lib
 
-use std assert
-use std log
+use std/assert
+use std/log
 
 use ../media-juggler-lib *
 use helpers/assertions.nu *
@@ -238,9 +238,9 @@ def add_cached_tag [category: string tag: string]: record -> record {
       $cached_tags | get $category | append {
         tag: $tag
         count: 1
-        tagSlug: ($tag | str downcase)
+        tagSlug: ($tag | str lowercase)
         category: $category
-        categorySlug: ($category | str downcase)
+        categorySlug: ($category | str lowercase)
         spoilerRatio: 0.0
       }
     )
