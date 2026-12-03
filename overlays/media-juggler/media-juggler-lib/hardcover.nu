@@ -1,6 +1,6 @@
 # Functions for querying the Hardcover API
 
-use std log
+use std/log
 
 use constants.nu *
 use metadata.nu *
@@ -646,7 +646,7 @@ export def parse_hardcover_edition [
         # I need a way to ensure I don't lose any tags on accident.
         # It's probably best to remove unknown tags that are likely to cause a bunch of clutter.
         $tags.tag | sanitize_genres_or_tags $the_tag_allowlist
-        # $tags.tag | str downcase
+        # $tags.tag | str lowercase
       }
     }
   )
@@ -656,7 +656,7 @@ export def parse_hardcover_edition [
       []
     } else {
       $tags | reduce --fold [] {|tag acc|
-        if ($tag | str downcase) in ($intended_public_map.name | append $intended_public_map.aliases) {
+        if ($tag | str lowercase) in ($intended_public_map.name | append $intended_public_map.aliases) {
           $acc | append $intended_public_map.name
         } else {
           $acc
@@ -688,7 +688,7 @@ export def parse_hardcover_edition [
     if ($cached_tags | is-not-empty) {
       let genres = $cached_tags | get --optional Genre
       if ($genres | is-not-empty) {
-        $genres.tag | str downcase
+        $genres.tag | str lowercase
       } else {
         []
       }

@@ -420,7 +420,7 @@ for i in (ls | get name | sort --natural | zip [
   97xxxxxxxxxxx
   97xxxxxxxxxxx
 ]) {
-  use std log
+  use std/log
   log info $"Importing import '($i.0)' with ISBN '($i.1)'"
   try {
     let result = do {

@@ -1,6 +1,6 @@
 # General-purpose utility functions for strings, records, file names, hashing, and retrying requests
 
-use std log
+use std/log
 
 use constants.nu *
 
@@ -230,7 +230,7 @@ export def merge_or_input [
 # Parse multi-value tags
 export def parse_multi_value_tag [
   separator: string = ";"
-]: any -> list {
+]: any -> oneof<nothing, list> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -238,7 +238,7 @@ export def parse_multi_value_tag [
   $input | split row $separator | str trim
 }
 
-export def join_multi_value []: any -> string {
+export def join_multi_value []: any -> oneof<nothing, string> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -250,7 +250,7 @@ export def join_multi_value []: any -> string {
 #
 # Missing values are kept as empty strings so that the positions stay aligned.
 # When every value is missing, null is returned so that the tag can be omitted.
-export def join_parallel_multi_value []: any -> string {
+export def join_parallel_multi_value []: any -> oneof<nothing, string> {
   let input = $in
   if ($input | is-empty) or ($input | all {|value| $value | is-empty}) {
     return null
@@ -262,7 +262,7 @@ export def join_parallel_multi_value []: any -> string {
 #
 # Empty values are returned as null so that the positions stay aligned.
 # The literal value "[]" is also treated as empty, since it was previously written for missing values.
-export def parse_parallel_multi_value_tag []: any -> list {
+export def parse_parallel_multi_value_tag []: any -> oneof<nothing, list> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -313,7 +313,7 @@ export def download_file [
   download_directory: directory
   --retries: int = 3
   --retry-delay: duration = 3sec
-]: string -> path {
+]: string -> oneof<nothing, path> {
   let url = $in
   let request = {
     http get --full --headers [User-Agent $user_agent] $"($url)"

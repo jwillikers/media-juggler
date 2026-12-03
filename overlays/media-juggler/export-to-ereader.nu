@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-use std log
+use std/log
 use media-juggler-lib *
 
 # Convert a comic for an e-reader

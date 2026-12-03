@@ -1,6 +1,6 @@
 # Functions for losslessly optimizing the size of images, archives, PDFs, and EPUBs
 
-use std log
+use std/log
 
 use constants.nu *
 use images.nu *
@@ -21,7 +21,7 @@ export def optimize_image_ect []: path -> path {
 }
 
 # Optimize images using efficient-compression-tool
-export def optimize_images_ect []: list<path> -> record<bytes: filesize, difference: float> {
+export def optimize_images_ect []: list<path> -> oneof<nothing, record<bytes: filesize, difference: float>> {
   let paths = $in
   # Ignore config paths to ensure that lossy compression is not enabled.
   log debug $"Running command: (ansi yellow)^ect -9 -recurse -strip --mt-deflate ($paths | str join ' ')(ansi reset)"
@@ -93,7 +93,7 @@ export def optimize_jpeg []: path -> path {
 # ((^nproc | into int) / 2)
 export def image_optim [
   --threads: int = 0
-]: list<path> -> list<path> {
+]: list<path> -> oneof<nothing, list<path>> {
   let paths = $in
   log debug $"Running command: (ansi yellow)image_optim --config-paths \"\" ($paths | first)...(ansi reset)"
   let result = do {
@@ -139,7 +139,7 @@ export def optimize_image [
   if $allow_lossy and ($path | path parse | get extension) in ["jpg" "jpeg"] {
     $path | optimize_jpeg
   } else {
-    let extension = $path | path parse | get extension | str downcase
+    let extension = $path | path parse | get extension | str lowercase
     if $extension in ["jpg" "jpeg"] {
       # I haven't seen ECT achieve better optimization than image_optim for JPEG's.
       [$path] | image_optim
@@ -174,10 +174,10 @@ export def optimize_images [
     $acc + (du $it | get physical | first)
   }
   # Optimize all JPEG files at once to take advantage of image_optim's parallelization.
-  let jpeg_files = $image_files | where {|image| ($image | path parse | get extension | str downcase) in ["jpg" "jpeg"] }
+  let jpeg_files = $image_files | where {|image| ($image | path parse | get extension | str lowercase) in ["jpg" "jpeg"] }
   let start = date now
   $jpeg_files | image_optim
-  $image_files | where {|image| ($image | path parse | get extension | str downcase) not-in ["jpg" "jpeg"] } | each {|image|
+  $image_files | where {|image| ($image | path parse | get extension | str lowercase) not-in ["jpg" "jpeg"] } | each {|image|
     $image | optimize_image
   }
   let duration = (date now) - $start
@@ -235,7 +235,7 @@ export def optimize_images_in_zip [
 export def advzip_recompress [
   optimization_level: int = 4 # The degree to which to optimize the zip archive from 0 to 4, with 4 being the best compression possible
   ...args: string # Extra arguments to pass to advzip
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let archive = $in
   log debug $"Running (ansi yellow)^advzip --recompress -($optimization_level) ($args | str join ' ') ($archive)(ansi reset)"
   let result = do {^advzip --recompress $"-($optimization_level)" ...$args $archive} | complete
@@ -331,7 +331,7 @@ export def get_smallest_from_optimization_result []: [
 export def optimize_zip_ect [
   optimization_level: int = 9 # The degree to which to optimize the zip archive from 1 to 9, with 9 being the best compression possible
   ...args: string # Extra arguments to pass to advzip
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let archive = $in
   log debug $"Running (ansi yellow)^ect -($optimization_level) -strip -zip --mt-deflate ($args | str join ' ') ($archive)(ansi reset)"
   let result = do {^ect $"-($optimization_level)" -strip -zip --mt-deflate ...$args $archive} | complete
@@ -348,7 +348,7 @@ export def optimize_zip_ect [
 export def optimize_zip [
   optimization_level: int = 9 # The degree to which to optimize the zip archive from 1 to 9, with 9 being the best compression possible
   --log-optimization-performance = false
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let $archive = $in
   let output = $archive | optimize_images_in_zip --log-optimization-performance $log_optimization_performance
   if ($output | is-empty) {
@@ -687,7 +687,7 @@ export def optimize_pdf_pdfsizeopt [
 export def optimize_pdf [
   working_directory: path # Working directory
   ...args: string # Arguments to pass to minuimus.pl
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let $original_pdf = $in
   let $input_pdf = $original_pdf
   let original_size = du $original_pdf | get physical | first

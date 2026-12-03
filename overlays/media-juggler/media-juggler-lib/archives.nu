@@ -1,6 +1,6 @@
 # Functions for working with zip archives
 
-use std log
+use std/log
 
 use constants.nu *
 
@@ -27,7 +27,7 @@ export def unzip [
 export def extract_file_from_archive [
   file: path
   working_directory: directory # The scratch-space directory to use
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let archive = $in
   log debug $"Running ^unzip -o ($archive) ($file | escape_unzip_path) -d ($working_directory)"
   let result = do {^unzip -o $archive ($file | escape_unzip_path) -d $working_directory} | complete
@@ -41,7 +41,7 @@ export def extract_file_from_archive [
 # Add or update a file in a zip archive
 export def add_file_to_archive [
   file: path # The file to add or update in the archive.
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let archive = $in
   log debug $"Running ^zip ($archive) ($file)"
   let result = do {^zip $archive $file} | complete

@@ -1,6 +1,6 @@
 # Functions for probing and converting audio files
 
-use std log
+use std/log
 
 # Determine of the embedded cover in a video stream is set incorrectly
 export def has_bad_video_stream []: record<streams: table, format: record> -> bool {
@@ -42,7 +42,7 @@ export def remove_video_stream [
 }
 
 # Parse the container and audio codec from ffprobe's output
-export def parse_container_and_audio_codec_from_ffprobe_output []: record<streams: table, format: record> -> record<audio_codec: string, container: string, audio_channel_layout: string> {
+export def parse_container_and_audio_codec_from_ffprobe_output []: record<streams: table, format: record> -> oneof<nothing, record<audio_codec: string, container: string, audio_channel_layout: string>> {
   let ffprobe_output = $in
   if ($ffprobe_output | is-empty) {
     log error "No ffprobe output"
@@ -80,7 +80,7 @@ export def parse_container_and_audio_codec_from_ffprobe_output []: record<stream
 }
 
 # Parse the output from the ffprobe command
-export def parse_ffprobe_output []: record<streams: table, format: record> -> record<audio_streams: table, video_streams: table, format: record<format_name: string, format_long_name: string>> {
+export def parse_ffprobe_output []: record<streams: table, format: record> -> oneof<nothing, record<audio_streams: table, video_streams: table, format: record<format_name: string, format_long_name: string>>> {
   let ffprobe_output = $in
   let streams = $ffprobe_output | get --optional streams
   if ($streams | is-empty) {
@@ -286,7 +286,7 @@ export def parse_ffprobe_file_format []: [record -> int] {
   }
   let file_format = (
     if $file_format == "mov,mp4,m4a,3gp,3g2,mj2" {
-      let compatible_brands = $format.tags.compatible_brands | str downcase | split row " "
+      let compatible_brands = $format.tags.compatible_brands | str lowercase | split row " "
       if "m4a" in $compatible_brands {
         "m4a"
       } else if "m4b" in $compatible_brands {

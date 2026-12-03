@@ -1,6 +1,6 @@
 # Functions for inspecting and comparing images
 
-use std log
+use std/log
 
 use archives.nu *
 use constants.nu *
@@ -49,7 +49,7 @@ export def compare_image_phash [
 # Compare two images with odiff
 export def odiff_same_image [
   image2: path
-]: path -> bool {
+]: path -> oneof<nothing, bool> {
   let image1 = $in
   let result = do {^odiff --threshold 0.0 $image1 $image2} | complete
   if $result.exit_code not-in [0, 21, 22] {
@@ -139,9 +139,9 @@ export def remove_duplicate_covers []: [
   # todo Detect if the jxl encoding is lossless or lossy
   let lossless = ["jpeg" "jxl" "svg"]
   let image = (
-    if ($images.0 | path parse | get extension | str downcase) in $lossless and ($images.1 | path parse | get extension | str downcase) in $lossy {
+    if ($images.0 | path parse | get extension | str lowercase) in $lossless and ($images.1 | path parse | get extension | str lowercase) in $lossy {
       $images.0
-    } else if ($images.0 | path parse | get extension | str downcase) in $lossy and ($images.1 | path parse | get extension | str downcase) in $lossless {
+    } else if ($images.0 | path parse | get extension | str lowercase) in $lossy and ($images.1 | path parse | get extension | str lowercase) in $lossless {
       $images.1
     } else {
       if (du $images.0 | get physical | first) >= (du $images.1 | get physical | first) {
@@ -155,7 +155,7 @@ export def remove_duplicate_covers []: [
 }
 
 # Get the image extension used in a comic book archive
-export def get_image_extension []: path -> string {
+export def get_image_extension []: path -> oneof<nothing, string> {
   let cbz = $in
   let file_extensions = (
     $cbz
@@ -184,7 +184,7 @@ export def get_image_extension []: path -> string {
 }
 
 # Get an image's dimensions with ImageMagick
-export def get_image_dimensions []: path -> record<width: int, height: int> {
+export def get_image_dimensions []: path -> oneof<nothing, record<width: int, height: int>> {
   let image_file = $in
   let result = do { ^magick identify -format "%wx%h" $image_file } | complete
   if $result.exit_code != 0 {
@@ -195,7 +195,7 @@ export def get_image_dimensions []: path -> record<width: int, height: int> {
 }
 
 # Get the dimensions of multiple images with ImageMagick
-export def get_images_dimensions []: list<path> -> table<width: int, height: int> {
+export def get_images_dimensions []: list<path> -> oneof<nothing, table<width: int, height: int>> {
   let image_files = $in
   let result = do { ^magick identify -format '%wx%h\n' ...$image_files } | complete
   if $result.exit_code != 0 {
@@ -219,13 +219,13 @@ export def get_zip_image_dimensions []: path -> string {
 }
 
 # Rename an image with the proper extension for its file type
-export def rename_image_with_extension [] : path -> path {
+export def rename_image_with_extension []: path -> oneof<nothing, path> {
   let old = $in
   if not ($old | path exists) {
     return null
   }
   let components = $old | path parse
-  let file_type = ^file --brief $old | split words | first | str downcase
+  let file_type = ^file --brief $old | split words | first | str lowercase
   let new = $old | path parse | update extension $file_type | path join
   try {
     mv $old $new

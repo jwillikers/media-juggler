@@ -12,7 +12,7 @@
   optipng,
   withPngout ? false,
   pngout, # disabled by default because it's unfree
-  python2,
+  python3,
   # sam2p,
   versionCheckHook,
   zopfli,
@@ -38,14 +38,14 @@ stdenv.mkDerivation (finalAttrs: {
     ./1980-zip.patch
     ./ect.patch
     ./image_optim.patch
+    # Port to Python 3. This must be applied after the other patches.
+    ./python3.patch
   ];
 
   postPatch = ''
-    rm pdfsizeopt.single
+    rm pdfsizeopt.single mksingle.py
     substituteInPlace lib/pdfsizeopt/main.py \
       --replace-fail "rev or 'UNKNOWN'" "'${finalAttrs.version}'"
-    substituteInPlace mksingle.py \
-      --replace-fail "os.chdir(os.path.dirname(__file__))" ""
   '';
 
   nativeBuildInputs = [
@@ -54,27 +54,27 @@ stdenv.mkDerivation (finalAttrs: {
     imgdataopt
     jbig2enc
     makeWrapper
-    python2
+    python3
     # sam2p can corrupt data
     # sam2p
   ];
 
-  buildPhase = ''
-    runHook preBuild
-    python2 mksingle.py
-    runHook postBuild
-  '';
+  dontBuild = true;
+
+  doCheck = true;
 
   checkPhase = ''
     runHook preCheck
-    python2 pdfsizeopt_test.py
+    python3 pdfsizeopt_test.py
     runHook postCheck
   '';
 
   installPhase = ''
     runHook preInstall
-    install -Dm0755 pdfsizeopt.single $out/bin/pdfsizeopt
-    wrapProgram $out/bin/pdfsizeopt \
+    mkdir -p $out/share/pdfsizeopt
+    cp -r lib pdfsizeopt $out/share/pdfsizeopt/
+    makeWrapper ${lib.getExe python3} $out/bin/pdfsizeopt \
+      --add-flags $out/share/pdfsizeopt/pdfsizeopt \
       --prefix PATH : ${
         lib.makeBinPath (
           [
@@ -84,7 +84,6 @@ stdenv.mkDerivation (finalAttrs: {
             imgdataopt
             jbig2enc
             optipng
-            python2
             # sam2p
             zopfli
             # patch

@@ -2,7 +2,6 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
-  pythonAtLeast,
 
   # build-system
   setuptools,
@@ -14,17 +13,14 @@
 
 buildPythonPackage rec {
   pname = "isbnlib";
-  version = "3.11.21";
+  version = "3.11.26";
   pyproject = true;
-
-  # Several tests fail and suggest that the package is incompatible with python >= 3.14
-  disabled = pythonAtLeast "3.14";
 
   src = fetchFromGitHub {
     owner = "hans-fritz-pommes";
     repo = "isbnlib";
     tag = "v${version}";
-    hash = "sha256-7MRqyUbIi+7qkWiaoW1ax4LhC9kg7xCuUAMSHPn3duQ=";
+    hash = "sha256-scPRLEQn0RunmsADIZiVRM1ztAu8eMXy2kOS36B1hvk=";
   };
 
   postPatch = ''

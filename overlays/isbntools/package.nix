@@ -24,8 +24,12 @@ python3Packages.buildPythonApplication rec {
   ];
 
   # Support isbnlib2
+  # Replace pkg_resources, which was removed from setuptools.
   postPatch = ''
     substituteInPlace setup.py --replace-fail "isbnlib>=3.10.9,<3.11.0" "isbnlib>=3.11.0"
+    substituteInPlace isbntools/contrib/modules/report/_audit.py \
+      --replace-fail "from pkg_resources import iter_entry_points" "from importlib.metadata import entry_points" \
+      --replace-fail "iter_entry_points(group=" "entry_points(group="
   '';
 
   build-system = with python3Packages; [ setuptools ];

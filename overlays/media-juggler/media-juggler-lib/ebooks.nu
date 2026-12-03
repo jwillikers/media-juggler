@@ -1,6 +1,6 @@
 # Functions for ebooks, including EPUB and OPF metadata
 
-use std log
+use std/log
 
 use archives.nu *
 use comics.nu *
@@ -687,11 +687,11 @@ export def from_opf_xml [
           (
             (
               ($it.attributes | get --optional scheme | is-not-empty)
-              and ($it.attributes.scheme | str upcase) in $identifier_schemes_and_type.schemes
+              and ($it.attributes.scheme | str uppercase) in $identifier_schemes_and_type.schemes
             )
             or (
               ($it.attributes | get --optional "opf:scheme" | is-not-empty)
-              and ($it.attributes | get "opf:scheme" | str upcase) in $identifier_schemes_and_type.schemes
+              and ($it.attributes | get "opf:scheme" | str uppercase) in $identifier_schemes_and_type.schemes
             )
             or (
               ($it.attributes | get --optional id | is-not-empty)
@@ -706,11 +706,11 @@ export def from_opf_xml [
                     and (
                       (
                         ($meta_it.attributes | get --optional "scheme" | is-not-empty)
-                        and ($meta_it.attributes | get --optional scheme | str upcase) in $identifier_schemes_and_type.schemes
+                        and ($meta_it.attributes | get --optional scheme | str uppercase) in $identifier_schemes_and_type.schemes
                       )
                       or (
                         ($meta_it | get --optional content.0.content | is-not-empty)
-                        and ($meta_it | get --optional content.0.content | str upcase) in $identifier_schemes_and_type.schemes
+                        and ($meta_it | get --optional content.0.content | str uppercase) in $identifier_schemes_and_type.schemes
                       )
                     )
                   ) {
@@ -1137,7 +1137,7 @@ export def to_opf_xml [
               {
                 # Include the "opf:scheme" field for compatibility.
                 # "opf:scheme": $scheme
-                "id": $"($scheme | str downcase)-identifier"
+                "id": $"($scheme | str lowercase)-identifier"
               }
               [
                 [tag, attributes, content];
@@ -1153,9 +1153,9 @@ export def to_opf_xml [
             [
               "meta"
               {
-                refines: $"#($scheme | str downcase)-identifier"
+                refines: $"#($scheme | str lowercase)-identifier"
                 property: "identifier-type"
-                # scheme: "($scheme | str downcase)"
+                # scheme: "($scheme | str lowercase)"
               }
               [
                 [tag, attributes, content];
@@ -1633,7 +1633,7 @@ export def extract_ebook_metadata [
   path -> record
 ] {
   let file = $in
-  let file_type = $file | path parse | get extension | str downcase
+  let file_type = $file | path parse | get extension | str lowercase
   let metadata = (
     if $file_type == "cbz" {
       # todo Eventually support MetronInfo.xml.
@@ -1702,7 +1702,7 @@ export def embed_ebook_metadata [
   # --cover: path # Cover file to embed in the ebook.
 ]: [record -> path] {
   let book_metadata = $in
-  let file_type = $file | path parse | get extension | str downcase
+  let file_type = $file | path parse | get extension | str lowercase
 
   let metadata = (
     if $file_type == "cbz" {
@@ -1926,7 +1926,7 @@ export def embed_ebook_metadata [
             } else {
               $schemes | first | get schemes | reduce --fold $acc {|scheme inner_acc|
                 $inner_acc | append [
-                  $"--identifier=($scheme | str downcase):($id.id)"
+                  $"--identifier=($scheme | str lowercase):($id.id)"
                 ]
               }
             }
@@ -1997,7 +1997,7 @@ export def fetch-ebook-metadata [
   --identifiers: list<string> # A list of identifiers
   --isbn: string # The ISBN of the book
   --title: string # The title to use
-]: nothing -> record<opf: record, cover: path> {
+]: nothing -> oneof<nothing, record<opf: record, cover: path>> {
   let allowed_plugins = (
     if ($allowed_plugins | is-empty) {
       null
@@ -2143,7 +2143,7 @@ export def fetch_book_metadata [
   --isbn: string
   --skip-optimization # Skip optimizing the downloaded cover image
   --title: string
-]: path -> record<book: path, cover: path, opf: record> {
+]: path -> oneof<nothing, record<book: path, cover: path, opf: record>> {
   let book = $in
   # todo Check for metadata.opf and cover.ext files
   # todo Use ComicInfo.xml as well here?
@@ -2450,9 +2450,9 @@ export def export_book_to_directory [
 export def convert_for_ereader [
     ereader: string
     working_directory: directory
-]: path -> path {
+]: path -> oneof<nothing, path> {
     let file = $in
-    let suffix = ("_" + ($ereader | str replace --all " " "_" | str downcase))
+    let suffix = ("_" + ($ereader | str replace --all " " "_" | str lowercase))
     let components = ($file | path parse)
     let input_format = $components.extension
 

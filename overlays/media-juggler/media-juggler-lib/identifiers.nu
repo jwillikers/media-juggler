@@ -1,6 +1,6 @@
 # Functions for parsing, validating, and converting book identifiers such as ISBNs
 
-use std log
+use std/log
 
 # Parse ISBN from text
 #
@@ -357,6 +357,6 @@ export def parse_audible_asin_from_url []: string -> string {
   let url = $in
   let parsed = $url | url parse
   if ($parsed.host | str starts-with "www.audible.") {
-    $parsed | get path | path parse | get stem | str upcase
+    $parsed | get path | path parse | get stem | str uppercase
   }
 }

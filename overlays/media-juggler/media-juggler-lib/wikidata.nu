@@ -1,6 +1,6 @@
 # Functions for querying Wikidata
 
-use std log
+use std/log
 
 use constants.nu *
 use identifiers.nu *
@@ -856,12 +856,12 @@ export def wikidata_search_editions_by_checksum [
     try {
       retry_http $request $retries $retry_delay
     } catch {|error|
-      log error $"Error getting Wikidata edition by the ($type | str upcase) checksum ($checksum) from (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($error.debug)"
+      log error $"Error getting Wikidata edition by the ($type | str uppercase) checksum ($checksum) from (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($error.debug)"
       return null
     }
   )
   if ($response.status != 200) {
-    log error $"HTTP error (ansi red)($response.status)(ansi reset) searching for Wikidata editions with the ($type | str upcase) checksum ($checksum) with SPARQL query ($sparql_query) at (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($response.body)"
+    log error $"HTTP error (ansi red)($response.status)(ansi reset) searching for Wikidata editions with the ($type | str uppercase) checksum ($checksum) with SPARQL query ($sparql_query) at (ansi yellow)($wikidata_sparql_api_url)($sparql_query | url encode)(ansi reset): ($response.body)"
     return null
   }
   let bindings = $response.body | from json | get results.bindings

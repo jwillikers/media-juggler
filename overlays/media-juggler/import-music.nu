@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-use std log
+use std/log
 use media-juggler-lib *
 
 # Import Audiobooks with Beets.
@@ -13,7 +13,7 @@ export def beet_import [
   --library: path # Path to the Beets library to use
   --search-id: string
   --working-directory: directory
-]: path -> list<path> {
+]: path -> oneof<nothing, list<path>> {
   let item = $in
   let args = (
     []

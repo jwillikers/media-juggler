@@ -1,7 +1,7 @@
 # Tests for the metadata functions in media-juggler-lib
 
-use std assert
-use std log
+use std/assert
+use std/log
 
 use ../media-juggler-lib *
 

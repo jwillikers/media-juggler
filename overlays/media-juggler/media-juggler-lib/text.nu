@@ -1,6 +1,6 @@
 # Functions for extracting text from books and images, i.e. to find ISBNs
 
-use std log
+use std/log
 
 use archives.nu *
 use constants.nu *
@@ -67,7 +67,7 @@ export def epub_to_text []: path -> string {
 }
 
 # Convert a PDF or EPUB to text
-export def book_to_text []: path -> string {
+export def book_to_text []: path -> oneof<nothing, string> {
   let book = $in
   let input_format = $book | path parse | get extension
   if $input_format == "epub" {
@@ -121,7 +121,7 @@ export def isbn_from_images_in_archive [
 }
 
 # Extract text from an image using OCR
-export def image_to_text []: path -> string {
+export def image_to_text []: path -> oneof<nothing, string> {
   let image = $in
   let result = do {^tesseract $image stdout} | complete
   if ($result.exit_code != 0) {

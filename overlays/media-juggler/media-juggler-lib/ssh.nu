@@ -1,6 +1,6 @@
 # Functions for working with files on remote hosts over SSH
 
-use std log
+use std/log
 
 # Get the type of a path via SSH
 export def "ssh_path_type" []: path -> string {
@@ -35,7 +35,7 @@ export def is_ssh_path []: path -> bool {
 }
 
 # Split an SSH path into the server and path elements
-export def split_ssh_path []: path -> record<server: string, path: path> {
+export def split_ssh_path []: path -> oneof<nothing, record<server: string, path: path>> {
   let input = $in
   if ($input | is-empty) {
     return null
@@ -99,7 +99,7 @@ export def "scp" [
 export def "rsync" [
   destination: path
   ...args: string
-]: path -> path {
+]: path -> oneof<nothing, path> {
   let source = $in
   let source_path_type = (
     if ($source | is_ssh_path) {

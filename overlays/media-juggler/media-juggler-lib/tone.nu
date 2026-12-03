@@ -1,6 +1,6 @@
 # Functions for reading and writing audiobook metadata with tone
 
-use std log
+use std/log
 
 use chapters.nu *
 use constants.nu *
@@ -23,7 +23,7 @@ export def parse_series_from_group []: string -> table<name: string, index: stri
 # Parse series from the series / series-part and mvnm / mvin tags from the additionalFields metadata
 #
 # todo audiobookshelf now supports multiple series in these tags, so this function should too.
-export def parse_series_from_series_tags []: record -> table<name: string, index: string> {
+export def parse_series_from_series_tags []: record -> oneof<nothing, table<name: string, index: string>> {
   let additionalFields = $in
   if "mvnm" in $additionalFields and $additionalFields.mvnm != null {
     [
@@ -207,7 +207,7 @@ export def parse_audiobook_metadata_from_tone []: record -> record {
 
   let musicbrainz_album_types = (
     if "additionalFields" in $metadata and "musicBrainz Album Type" in $metadata.additionalFields {
-      $metadata.additionalFields."musicBrainz Album Type" | parse_multi_value_tag | str downcase
+      $metadata.additionalFields."musicBrainz Album Type" | parse_multi_value_tag | str lowercase
     }
   )
   let lyrics = (
@@ -263,12 +263,12 @@ export def parse_audiobook_metadata_from_tone []: record -> record {
 
   let musicbrainz_release_country = (
     if "additionalFields" in $metadata and ($metadata.additionalFields | is-not-empty) and "musicBrainz Album Release Country" in $metadata.additionalFields {
-      $metadata.additionalFields."musicBrainz Album Release Country" | str upcase
+      $metadata.additionalFields."musicBrainz Album Release Country" | str uppercase
     }
   )
   let musicbrainz_release_status = (
     if "additionalFields" in $metadata and ($metadata.additionalFields | is-not-empty) and "musicBrainz Album Status" in $metadata.additionalFields {
-      $metadata.additionalFields."musicBrainz Album Status" | str downcase
+      $metadata.additionalFields."musicBrainz Album Status" | str lowercase
     }
   )
 
@@ -368,12 +368,12 @@ export def parse_audiobook_metadata_from_tone []: record -> record {
 
   let amazon_asin = (
     if "additionalFields" in $metadata and ($metadata.additionalFields | is-not-empty) and "asin" in $metadata.additionalFields {
-      $metadata.additionalFields.asin | str upcase
+      $metadata.additionalFields.asin | str uppercase
     }
   )
   let audible_asin = (
     if "additionalFields" in $metadata and ($metadata.additionalFields | is-not-empty) and "audible_asin" in $metadata.additionalFields {
-      $metadata.additionalFields.audible_asin | str upcase
+      $metadata.additionalFields.audible_asin | str uppercase
     }
   )
 
@@ -471,7 +471,7 @@ export def parse_audiobook_metadata_from_tone []: record -> record {
 }
 
 # Get metadata from a file with tone
-export def tone_dump []: path -> record {
+export def tone_dump []: path -> oneof<nothing, record> {
   let file = $in | path expand
   let result = do {^tone dump --format json $file} | complete
   if $result.exit_code != 0 {
@@ -482,7 +482,7 @@ export def tone_dump []: path -> record {
 }
 
 # Parse audiobook metadata for a single file into a standard format
-export def parse_audiobook_metadata_from_file []: path -> record {
+export def parse_audiobook_metadata_from_file []: path -> oneof<nothing, record> {
   let file = $in | path expand
   let tone_output = $file | tone_dump
   if ($tone_output | is-empty) {
@@ -818,7 +818,7 @@ export def into_tone_format []: record -> record {
 # The input data should be in the form of a book and a list of tracks.
 # The returned records will contain the metadata for tone under the metadata key.
 # The other key, file, will contain the path to the track on disk.
-export def tracks_into_tone_format []: record<book: record, tracks: table> -> table<metadata: record<meta: record>, file: path> {
+export def tracks_into_tone_format []: record<book: record, tracks: table> -> oneof<nothing, table<metadata: record<meta: record>, file: path>> {
   let metadata = $in
   $metadata.tracks | par-each {|track|
   try {
@@ -844,7 +844,7 @@ export def tracks_into_tone_format []: record<book: record, tracks: table> -> ta
 export def tone_tag [
   file: path
   ...tone_args: string
-]: record -> path {
+]: record -> oneof<nothing, path> {
   let metadata = $in
   let tone_json = mktemp --suffix ".json" --tmpdir
   log debug $"JSON file for tone: ($tone_json)"
@@ -874,7 +874,7 @@ export def tone_tag [
 export def tone_tag_tracks [
   working_directory: directory
   ...tone_args: string
-]: record -> list<path> {
+]: record -> oneof<nothing, list<path>> {
   let tracks_in_tone_format = $in | tracks_into_tone_format
   if ($tracks_in_tone_format | is-empty) {
     return null

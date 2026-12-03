@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-use std log
+use std/log
 use media-juggler-lib *
 
 # Import my EBooks to my collection.
@@ -446,13 +446,13 @@ def main [
           let editions = $checksum | wikidata_search_editions_by_checksum $checksum_type $file_size
           if ($editions | is-empty) {
             # No editions found.
-            log debug $"No Wikidata editions found for the ($checksum_type | str upcase) (ansi purple)($checksum)(ansi reset)"
+            log debug $"No Wikidata editions found for the ($checksum_type | str uppercase) (ansi purple)($checksum)(ansi reset)"
             null
           } else if ($editions | length) == 1 {
-            log info $"Found Wikidata edition (ansi green)($editions | first)(ansi reset) for the ($checksum_type | str upcase) checksum"
+            log info $"Found Wikidata edition (ansi green)($editions | first)(ansi reset) for the ($checksum_type | str uppercase) checksum"
             $editions | first
           } else {
-            log warning $"Multiple Wikidata editions found for the ($checksum_type | str upcase) (ansi purple)($checksum)(ansi reset): ($editions)"
+            log warning $"Multiple Wikidata editions found for the ($checksum_type | str uppercase) (ansi purple)($checksum)(ansi reset): ($editions)"
             null
           }
         } else {

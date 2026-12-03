@@ -1,6 +1,6 @@
 # Functions for calculating, looking up, and submitting AcoustID fingerprints
 
-use std log
+use std/log
 
 use constants.nu *
 use tone.nu *
@@ -11,7 +11,7 @@ use utils.nu *
 # fpcalc is part of the chromaprint package.
 #
 # Returns a record containing the duration and the fingerprint.
-export def fpcalc []: list<path> -> table<file: path, fingerprint: string, duration: duration> {
+export def fpcalc []: list<path> -> oneof<nothing, table<file: path, fingerprint: string, duration: duration>> {
   $in | par-each {|file|
     let file = $file | path expand
     let result = do {^fpcalc -json $file} | complete
@@ -47,7 +47,7 @@ export def fetch_release_ids_by_acoustid_fingerprint [
   --user-key: string # The user API key for the AcoustID server. Stored in the environment variable MEDIA_JUGGLER_ACOUSTID_USER_KEY
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 1sec # The interval between successive attempts when there is a failure
-]: record<file: path, duration: duration, fingerprint: string> -> record<file: path, http_response: table, result: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> {
+]: record<file: path, duration: duration, fingerprint: string> -> oneof<nothing, record<file: path, http_response: table, result: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>>> {
   let input = $in
 
   # Currently, the server doesn't accept durations longer than 32767 seconds.
@@ -105,7 +105,7 @@ export def fetch_release_ids_by_acoustid_fingerprints [
   api_requests_per_second: int = 3 # The number of API requests to make per second. AcoustID only permits up to three requests per second.
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 1sec # The interval between successive attempts when there is a failure
-]: table<file: path, duration: duration, fingerprint: string> -> table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> {
+]: table<file: path, duration: duration, fingerprint: string> -> oneof<nothing, table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>>> {
   $in | chunks $api_requests_per_second | each {|chunk|
     let matches = (
       $chunk | par-each {|fingerprint|
@@ -147,7 +147,7 @@ export def fetch_release_ids_by_acoustid_fingerprints [
 #
 # Returns the releases to which all tracks belong.
 # export def determine_releases_from_acoustid_fingerprint_matches []: table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table>> -> list<string> {
-export def determine_releases_from_acoustid_fingerprint_matches []: table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> -> list<string> {
+export def determine_releases_from_acoustid_fingerprint_matches []: table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> -> oneof<nothing, list<string>> {
 # table<file: path, fingerprint: string, duration: duration, matches: table<id: string, recordings: table<id: string, releases: table<id: string>>, score: float>> -> list<string>
   let tracks = $in
   if ($tracks | is-empty) {
@@ -178,7 +178,7 @@ export def submit_acoustid_fingerprints [
   user_key: string # The user's API key for the AcoustID server
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 5sec # The interval between successive attempts when there is a failure
-]: table<index: int, musicbrainz_recording_id: string, duration: duration, fingerprint: string, title: string, track_artist_credit: string, disc_number: int, release_title: string, release_artist_credit: string, release_date: datetime, bit_rate: int, file_format: string> -> table<index: int, submission_id: string, submission_status: string> {
+]: table<index: int, musicbrainz_recording_id: string, duration: duration, fingerprint: string, title: string, track_artist_credit: string, disc_number: int, release_title: string, release_artist_credit: string, release_date: datetime, bit_rate: int, file_format: string> -> oneof<nothing, table<index: int, submission_id: string, submission_status: string>> {
   let fingerprints = $in
   # log debug "submit_acoustid_fingerprints: Begin"
   # log debug $"fingerprints: ($fingerprints)"
@@ -197,7 +197,7 @@ export def submit_acoustid_fingerprints [
         # AcoustID seems to expect the bit rate in kbps from the example.
         let duration_seconds = ($it.item.duration / 1sec) | math round
         # log debug $"duration_seconds: ($duration_seconds)"
-        let file_format = $it.item.file_format | str upcase
+        let file_format = $it.item.file_format | str uppercase
         # log debug $"file_format: ($file_format)"
         let year = $it.item.release_date | format date '%Y'
         # log debug $"year: ($year)"
@@ -331,7 +331,7 @@ export def get_musicbrainz_ids_by_acoustid [
   --api-requests-per-second: int = 3 # The number of API requests to make per second. AcoustID only permits up to three requests per second.
   --retries: int = 3 # The number of retries to perform when a request fails
   --retry-delay: duration = 1sec # The interval between successive attempts when there is a failure
-]: record<book: record, tracks: table> -> record<book: record, tracks: table> {
+]: record<book: record, tracks: table> -> oneof<nothing, record<book: record, tracks: table>> {
   let metadata = $in
   if ($metadata | is-empty) or "tracks" not-in $metadata or ($metadata.tracks | is-empty) {
     return null

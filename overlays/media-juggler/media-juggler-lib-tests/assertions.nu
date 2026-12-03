@@ -1,6 +1,6 @@
 # Tests for the assertions used by the tests of media-juggler-lib
 
-use std assert
+use std/assert
 
 use helpers/assertions.nu *
 

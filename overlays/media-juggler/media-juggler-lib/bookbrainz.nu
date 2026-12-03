@@ -1,6 +1,6 @@
 # Functions for querying BookBrainz
 
-use std log
+use std/log
 
 use constants.nu *
 use utils.nu *
