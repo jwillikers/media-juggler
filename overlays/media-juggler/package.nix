@@ -13,7 +13,9 @@
   image_optim,
   imagemagick,
   isbntools,
+  jq,
   keyfinder-cli,
+  libjpeg_turbo,
   lib,
   m4b-tool,
   makeWrapper,
@@ -22,7 +24,11 @@
   mupdf-headless,
   nushell,
   odiff,
+  oxipng,
+  pdfsizeopt,
+  perl,
   picard,
+  poppler-utils,
   qpdf,
   rhash,
   rsync,
@@ -192,6 +198,25 @@ else
             rsync
             keyfinder-cli
             picard # For mbsubmit Beets plugin
+          ]
+        }
+      wrapProgram $out/bin/shrink-lossless.nu \
+        --prefix PATH : ${
+          lib.makeBinPath [
+            diff-pdf
+            efficient-compression-tool
+            exiftool
+            image_optim
+            jq
+            libjpeg_turbo
+            media-juggler-png-optimizer
+            minuimus
+            odiff
+            oxipng
+            pdfsizeopt
+            perl
+            poppler-utils
+            qpdf
           ]
         }
       runHook postInstall

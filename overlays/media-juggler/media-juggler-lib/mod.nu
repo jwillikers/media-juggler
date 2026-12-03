@@ -8,6 +8,7 @@ export use ssh.nu *
 export use archives.nu *
 export use images.nu *
 export use optimization.nu *
+export use lossless.nu *
 export use audio.nu *
 export use identifiers.nu *
 export use text.nu *

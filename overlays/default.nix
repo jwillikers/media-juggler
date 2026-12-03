@@ -60,7 +60,7 @@
     jpeg2png = prev.callPackage ./jpeg2png/package.nix { };
     jpegli = prev.callPackage ./jpegli/package.nix { };
     media-juggler = prev.callPackage ./media-juggler/package.nix {
-      inherit media-juggler-png-optimizer;
+      inherit media-juggler-png-optimizer pdfsizeopt;
     };
     media-juggler-png-optimizer = prev.callPackage ./media-juggler-png-optimizer/package.nix { };
     minuimus = prev.callPackage ./minuimus/package.nix {
