@@ -59,7 +59,6 @@
     isbntools = prev.callPackage ./isbntools/package.nix { };
     jpeg2png = prev.callPackage ./jpeg2png/package.nix { };
     jpegli = prev.callPackage ./jpegli/package.nix { };
-    ghostscript_9_05_headless = prev.callPackage ./ghostscript_9_05_headless/package.nix { };
     media-juggler = prev.callPackage ./media-juggler/package.nix {
       inherit media-juggler-png-optimizer;
     };

@@ -4,7 +4,7 @@
   advancecomp,
   efficient-compression-tool,
   fetchFromGitHub,
-  ghostscript_9_05_headless,
+  ghostscript_headless,
   imgdataopt,
   jbig2enc,
   makeWrapper,
@@ -38,8 +38,10 @@ stdenv.mkDerivation (finalAttrs: {
     ./1980-zip.patch
     ./ect.patch
     ./image_optim.patch
-    # Port to Python 3. This must be applied after the other patches.
+    # Port to Python 3. This must be applied after the patches above.
     ./python3.patch
+    # Use Ghostscript 10 with restricted file access, skip JBIG2 images, and turn font optimizations off by default.
+    ./ghostscript-10.patch
   ];
 
   postPatch = ''
@@ -50,7 +52,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   nativeBuildInputs = [
     advancecomp
-    ghostscript_9_05_headless
+    ghostscript_headless
     imgdataopt
     jbig2enc
     makeWrapper
@@ -80,7 +82,7 @@ stdenv.mkDerivation (finalAttrs: {
           [
             advancecomp
             efficient-compression-tool
-            ghostscript_9_05_headless
+            ghostscript_headless
             imgdataopt
             jbig2enc
             optipng

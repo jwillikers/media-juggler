@@ -1,0 +1,45 @@
+diff --git a/lib/pdfsizeopt/main.py b/lib/pdfsizeopt/main.py
+index 5e4a090..bd3053e 100644
+--- a/lib/pdfsizeopt/main.py
++++ b/lib/pdfsizeopt/main.py
+@@ -86,9 +86,11 @@ FLAGS_HELP = r"""
+   Print a list of image optimizer CMD_PATTERN values to be used, before
+   reading the input PDF? This is useful for debugging. It also reveals the
+   CMD_PATTERN of the well-known, built-in PROG values.
+---do-optimize-fonts=YES_NO; default: yes
++--do-optimize-fonts=YES_NO; default: no
+   Do the font optimizations? Most font optimizations apply to Type1 and
+   Type1C (CFF) fonts only. There are no Type42 (TrueType) font optimizations.
++  They need Ghostscript 9.05, because they use Ghostscript internals which
++  Ghostscript 10 removed.
+ --do-unify-fonts=YES_NO; default: yes
+   Unify (merge) fonts with similar names, thereby removing glyph shape
+   duplication? It only works with Type1 and Type1C fonts which are named as
+@@ -408,6 +410,12 @@ def GetGsCommand(is_verbose=False, _cache=[]):
+       gs_cmd_print = gs_cmd
+   else:
+     gs_cmd_print = gs_cmd
++  if not sys.platform.startswith('win'):
++    # Ghostscript 9.50 and later run with -dSAFER by default, which denies
++    # access to the temporary files. Permit access to the temporary directory
++    # only.
++    tmp_dir = os.path.abspath(os.path.dirname(TMP_PREFIX) or '.')
++    gs_cmd += ' --permit-file-all=%s' % ShellQuote(os.path.join(tmp_dir, ''))
+   LogInfo('using Ghostscript %s: %s' % (gs_cmd_print, data))
+   _cache.append(gs_cmd)
+   return gs_cmd
+@@ -7511,6 +7519,14 @@ class PdfData(object):
+             (obj_num, decode_kind, obj.Get('Decode')))
+         continue
+ 
++      # Ghostscript 10 doesn't have the /JBIG2Decode filter in PostScript, so
++      # it can't render these images.
++      if '/JBIG2Decode' in str(obj.Get('Filter')):
++        LogProportionalInfo(
++            'keeping JBIG2 image XObject %d, Ghostscript can\'t render it' %
++            obj_num)
++        continue
++
+       image_count += 1
+       image_total_size += obj.size
+       images[obj_num] = []
