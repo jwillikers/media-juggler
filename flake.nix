@@ -79,10 +79,12 @@
                 ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.acsm --build --flake --version branch
                 ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.comicvine --build --flake
                 ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.embedcomicmetadata --build --flake --version branch
-                ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.extract_isbn --build --flake
-                ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.goodreads --build --flake
+                ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.extract_isbn --build --flake --use-github-releases --version-regex 'extract_isbn-([0-9.]+)'
+                ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.goodreads --build --flake --use-github-releases --version-regex 'goodreads-([0-9.]+)'
                 ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.kobo-metadata --build --flake
-                ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.modify_epub --build --flake
+                ^${pkgs.lib.getExe pkgs.nix-update} calibre-plugins.modify_epub --build --flake --use-github-releases --version-regex 'modify_epub-([0-9.]+)'
+                ^${pkgs.lib.getExe pkgs.nix-update} isbnlib --build --flake
+                ^${pkgs.lib.getExe pkgs.nix-update} isbntools --build --flake
                 ^${pkgs.lib.getExe treefmtEval.config.build.wrapper}
               ''
             );
@@ -110,6 +112,8 @@
         formatter = treefmtEval.config.build.wrapper;
         packages = {
           inherit (pkgs) calibre-plugins;
+          inherit (pkgs.python3Packages) isbnlib;
+          inherit (pkgs) isbntools;
           inherit (pkgs) media-juggler;
           inherit (pkgs) media-juggler-png-optimizer;
           inherit (pkgs) minuimus;

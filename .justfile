@@ -37,3 +37,4 @@ update:
     nix run ".#update-nix-direnv"
     nix run ".#update-nixos-release"
     nix flake update
+    nix run ".#update-packages"
