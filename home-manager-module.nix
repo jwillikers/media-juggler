@@ -103,7 +103,6 @@ self:
     packages = with pkgs; [
       calibre
       keyfinder-cli # todo Fix beets to properly be wrapped with this?
-      minio-client
       media-juggler
       media-juggler-png-optimizer
       qpdf
