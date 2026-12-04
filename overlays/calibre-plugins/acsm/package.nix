@@ -43,6 +43,15 @@ stdenvNoCC.mkDerivation rec {
   #   hash = "sha256-D872/kQemxB2D7yUSuCIreAMGJOc9V7PtVommZPlwxc=";
   # };
 
+  # The plugin only extracts its bundled modules again when the ID in module_id.txt changes,
+  # and upstream only changes it when the bundled modules change.
+  # The Nix build patches the path to OpenSSL into oscrypto, so add the path to oscrypto to the ID.
+  # Otherwise, the plugin keeps using the previously extracted copy of oscrypto, which refers to an old OpenSSL.
+  postPatch = ''
+    substituteInPlace bundle_calibre_plugin.sh \
+      --replace-fail 'echo -n "2023-12-19-01" > module_id.txt' 'echo -n "2023-12-19-01-${builtins.baseNameOf oscrypto}" > module_id.txt'
+  '';
+
   nativeBuildInputs = [
     pkgsCross.mingw32.buildPackages.gcc
     pkgsCross.mingwW64.buildPackages.gcc
