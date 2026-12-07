@@ -7,13 +7,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "extract_isbn";
-  version = "1.6.6";
+  version = "1.6.7";
 
   src = fetchFromGitHub {
     owner = "kiwidude68";
     repo = "calibre_plugins";
     rev = "refs/tags/extract_isbn-${version}";
-    hash = "sha256-SJc6CDdg1Da8SCLv4AeSkxZOcH26AHZ1xa4UEjXN8zM=";
+    hash = "sha256-k4z6hUeD9PPAMlZzCiKVFUDOaqgWCuIMsyRvAm9TjNQ=";
   };
 
   nativeBuildInputs = [ ensureNewerSourcesForZipFilesHook ];

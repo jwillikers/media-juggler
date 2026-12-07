@@ -7,13 +7,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "goodreads";
-  version = "1.8.4";
+  version = "1.10.0";
 
   src = fetchFromGitHub {
     owner = "kiwidude68";
     repo = "calibre_plugins";
     rev = "refs/tags/goodreads-${version}";
-    hash = "sha256-zd03c5IQUAo8wTVpvaYL9s86jR4e7Prt/IepZbXg/0k=";
+    hash = "sha256-MP/Arcc1WLO/bkO14QRlBd3TI9cqYtW1r9fxqdeofmA=";
   };
 
   nativeBuildInputs = [ ensureNewerSourcesForZipFilesHook ];

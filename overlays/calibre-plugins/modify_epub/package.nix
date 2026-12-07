@@ -7,13 +7,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "modify_epub";
-  version = "1.8.9";
+  version = "1.8.14";
 
   src = fetchFromGitHub {
     owner = "kiwidude68";
     repo = "calibre_plugins";
     rev = "refs/tags/modify_epub-${version}";
-    hash = "sha256-eIn32B765qHpnQGzEa55VSV/i4pvyL11NAjUo9YOJfA=";
+    hash = "sha256-Y2r1q+UgqNS2NV8OWRx4FCjcZ3kAElE4w02hUp4iasQ=";
   };
 
   nativeBuildInputs = [ ensureNewerSourcesForZipFilesHook ];
