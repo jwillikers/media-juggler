@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "kobo-metadata";
-  version = "1.12.1";
+  version = "1.14.0";
 
   src = fetchFromGitHub {
     owner = "NotSimone";
     repo = "Kobo-Metadata";
     rev = "refs/tags/${version}";
-    hash = "sha256-zRD6A8b5pZRyOwCoagI+4CdUUhpidWNu7zqBIYSf38I=";
+    hash = "sha256-3CAfov727MUzUx0Qy4CGJmqutC0zxZLbm/fNPt0lgtI=";
   };
 
   nativeBuildInputs = [ zip ];

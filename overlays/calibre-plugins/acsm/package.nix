@@ -24,13 +24,13 @@ let
 in
 stdenvNoCC.mkDerivation rec {
   pname = "acsm";
-  version = "0.0.16-unstable-2025-10-07";
+  version = "0.0.16-unstable-2026-11-19";
 
   src = fetchFromGitHub {
     owner = "Leseratte10";
     repo = "acsm-calibre-plugin";
-    rev = "fb288afb3a83156f0e534eb1e0ec1cbc45a3e675";
-    hash = "sha256-LAwZiZmtq+GIm/ud83Jk7znYTyjZcF77Wb8quyhu9wA=";
+    rev = "c3f50909d20a6eac59cf22a6ccd783600c230820";
+    hash = "sha256-acEKvhkkNbEF+dU8ntxA2AUvHW16BnUkhokmmxJsTSI=";
   };
 
   # asn1cryptoSrc = fetchurl {

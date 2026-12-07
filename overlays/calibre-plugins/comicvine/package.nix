@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "comicvine";
-  version = "0.14.2";
+  version = "0.14.5";
 
   src = fetchFromGitHub {
     owner = "jbbandos";
     repo = "calibre-comicvine";
     rev = "refs/tags/v${version}";
-    hash = "sha256-gOwjijWIcRl7Qe1VfN4HxaYUyIka2FgZYxbVLNm6jMQ=";
+    hash = "sha256-VaIzjekIbAExAFjsCpC5DqgUW20TqSSWoNb0R580pLY=";
   };
 
   nativeBuildInputs = [ zip ];

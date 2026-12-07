@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "embedcomicmetadata";
-  version = "1.5.0-unstable-2025-08-09";
+  version = "1.38-unstable-2026-07-26";
 
   src = fetchFromGitHub {
     owner = "dickloraine";
     repo = "EmbedComicMetadata";
-    rev = "4c686fcd0c33cb353c569dacb7c4d1fcd4f8696a";
-    hash = "sha256-IOCzB6xQhHAUL9XdJrVkvs7eSGXAq9SquBBbbSw0swk=";
+    rev = "ae4fe95fd5e4d8b59b5cf9e51ef8a441288d0e31";
+    hash = "sha256-do1d6hH/4tfwZN5d0Y658LYHZFCy84fg4EzfMoblxBc=";
   };
 
   nativeBuildInputs = [ zip ];
