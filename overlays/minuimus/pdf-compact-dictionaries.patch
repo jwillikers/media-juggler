@@ -1,0 +1,17 @@
+diff --git a/minuimus.pl b/minuimus.pl
+index f778b96..099bef5 100755
+--- a/minuimus.pl
++++ b/minuimus.pl
+@@ -1500,9 +1500,9 @@ sub compress_pdf() {
+     move($tempfile2, $tempfile);
+   }else{
+     system('qpdf', $file, '--stream-data=compress', '--object-streams=generate', '--decode-level=specialized', @opt_args,$tempfile);
+-    if(-s $file < -s $tempfile){
+-      copy($file, $tempfile);
+-    }
++    # Keep qpdf's version even when it's larger than the original.
++    # Streams are only found when their dictionary entries are separated by spaces, as qpdf writes them.
++    # The size of the finished file is compared with the original's below.
+   }
+   unlink($tempfile2);
+   adv_pdf_iterate_objects($tempfile, 1);

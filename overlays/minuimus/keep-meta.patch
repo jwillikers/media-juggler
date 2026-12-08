@@ -1,0 +1,63 @@
+diff --git a/minuimus.pl b/minuimus.pl
+index 099bef5..686eece 100755
+--- a/minuimus.pl
++++ b/minuimus.pl
+@@ -72,6 +72,7 @@ for (@ARGV) {
+   }
+ }
+ my @files = map { File::Spec->rel2abs($_) } @ARGV;
++my $keep_meta = $options{'keep-meta'} ? 1 : 0;
+ $options{'recur-depth'}=1;
+ 
+ if($options{'help'}){
+@@ -84,6 +85,7 @@ if($options{'help'}){
+         "--audio         Enables compression of high-quality MP3 (>=256kbps) to OPUS 128kbps. This will also apply within archive files, for converting albums\n",
+         "--cbr-cbz       Converts CBR to CBZ. Likely creates a larger file, but allows image optimizations resulting in ultimately smaller file\n",
+         "--discard-meta  Discards metadata from image and PDF files. It only deletes the XML-based metadata, so the title remains\n",
++        "--keep-meta     Keeps all metadata in JPEG files, including JPEGs inside PDF files, and the XML-based metadata of every object in PDF files.\n                Leanify isn't used\n",
+         "--fix-ext       Detects some common file types with the wrong extension, and corrects\n",
+         "--gif-png       Converts GIF files to PNG, including animated GIF to animated PNG. Likely results in a smaller file\n",
+         "--gif-webp       Converts GIF files to WebP, including animated GIF to animated WebP. Almost always results in a smaller file\n",
+@@ -507,14 +509,21 @@ sub compressfile($%) {
+ sub process_jpeg($$$){
+   my $file=$_[0];
+   my $copytype='all';
+-  if($_[1]){ #A flag indicating that the file metadata may be discarded. Use when compressing a JPEG inside of another format.
++  if($_[1] && !$keep_meta){ #A flag indicating that the file metadata may be discarded. Use when compressing a JPEG inside of another format.
+     $copytype='none';
+   }
+   my $ignoregrey=$_[2]; #Disables the greyscale image detection.
+   # testcommand('jpegoptim');
+   testcommand('image_optim');
+   # my $ret=system('jpegoptim', '-T1', '--all-progressive', '-p', '-q', $file);
+-  my $ret=system('image_optim', $file);
++  my $ret;
++  if($keep_meta){
++    # Ignore config files, so that nothing can turn on lossy compression or stripping metadata.
++    # jhead strips Exif and rotates the image.
++    $ret=system('image_optim', '--config-paths', '', '--no-progress', '--no-jhead', '--jpegoptim-strip', 'none', '--jpegtran-copy-chunks', 'true', $file);
++  }else{
++    $ret=system('image_optim', $file);
++  }
+   if($ret){
+     print "  Aborting processing of JPEG file. May be a damaged file or incorrect extension?\n";
+     return($file);
+@@ -1569,7 +1578,7 @@ sub adv_pdf_iterate_objects(){
+     if(index($dict, 'stream')>0){
+       $dict=substr($dict, 0, index($dict, 'stream')+6);
+     }
+-    if(($discard_meta ||($count>5)) && index($dict, '/Metadata ')!=-1){ #Due to how qpdf lays out linearised files, the main metadata will always be in the first few objects.
++    if(!$keep_meta && ($discard_meta ||($count>5)) && index($dict, '/Metadata ')!=-1){ #Due to how qpdf lays out linearised files, the main metadata will always be in the first few objects.
+       my $t=$dict;
+       if($t =~ m/(\/Metadata \d+ 0 R)/){;
+         $dict=substring_replace($dict, $1, ' ');
+@@ -2880,6 +2889,9 @@ sub fix_proper_ext($){
+ sub leanify($){
+   my $file=$_[0];
+   my $discard_meta=$_[1];
++  if($keep_meta){
++    return; # Leanify removes JPEG comments and Exif, among other things.
++  }
+   if(!testcommand_nonessential('leanify')){
+     return;
+   }

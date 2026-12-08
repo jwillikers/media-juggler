@@ -324,6 +324,92 @@ export def pdf_restore_id [
   $result.exit_code == 0
 }
 
+# Losslessly re-encode the JPEG images in a PDF with jpegtran, keeping all of their markers
+#
+# Neither pdfsizeopt nor minuimus does this for us.
+# pdfsizeopt never re-encodes /DCTDecode streams.
+# minuimus only finds them when the dictionary entries are separated by spaces, and it strips their markers, which the checks reject.
+# jpegtran only changes the entropy coding, so the DCT coefficients, and the decoded pixels, stay the same.
+# Each JPEG stream is replaced by the smallest of jpegtran -optimize and -optimize -progressive, when that's smaller.
+# Stream dictionaries are kept as they are, apart from /Length, which qpdf sets.
+# Inline images and streams with more than one filter are left alone, as are encrypted PDFs.
+# Returns true when at least one JPEG was replaced and the output was written.
+export def pdf_optimize_jpegs [
+  output: path # Where to write the PDF
+  working_directory: path # A directory for working files
+]: path -> bool {
+  let pdf = $in
+  # qpdf --is-encrypted exits with 0 for an encrypted PDF.
+  if (do { ^qpdf --is-encrypted $pdf } | complete).exit_code == 0 {
+    return false
+  }
+  let streams_directory = $working_directory | path join "jpeg-streams"
+  mkdir $streams_directory
+  let dump = (
+    do {
+      (
+        ^qpdf --json --json-key=qpdf --json-stream-data=file
+          $"--json-stream-prefix=($streams_directory | path join s)" --decode-level=none $pdf
+      )
+    }
+    | complete
+  )
+  # qpdf exits with 3 when there are only warnings.
+  if $dump.exit_code not-in [0 3] {
+    return false
+  }
+  let json = $dump.stdout | from json
+  let updates = (
+    $json.qpdf.1
+    | transpose key value
+    | where {|object|
+      (
+        ($object.value | get --optional stream.datafile) != null
+        and ($object.value | get --optional stream.dict."/Filter") in ["/DCTDecode" ["/DCTDecode"]]
+      )
+    }
+    | each {|object|
+      let data = $object.value.stream.datafile
+      let size = file_size $data
+      let smallest = (
+        [["-optimize"] ["-optimize" "-progressive"]]
+        | enumerate
+        | each {|flags|
+          let jpeg = $"($data).($flags.index).jpg"
+          let result = do { ^jpegtran -copy all ...$flags.item -outfile $jpeg $data } | complete
+          if $result.exit_code == 0 and ($jpeg | path exists) and (file_size $jpeg) > 0 {
+            {file: $jpeg size: (file_size $jpeg)}
+          }
+        }
+        | compact
+        | sort-by size
+        | get --optional 0
+      )
+      if $smallest != null and $smallest.size < $size {
+        {($object.key): {stream: {dict: $object.value.stream.dict datafile: $smallest.file}}}
+      }
+    }
+    | compact
+  )
+  if ($updates | is-empty) {
+    return false
+  }
+  let update_file = $working_directory | path join "jpeg-update.json"
+  {qpdf: [$json.qpdf.0 ($updates | reduce --fold {} {|update, all| $all | merge $update })]} | to json | save --force $update_file
+  # Linearize PDFs over 1 MiB, as media-juggler does, so they render quickly over the web.
+  let linearize = if (file_size $pdf) > 1048576 { ["--linearize"] } else { [] }
+  let result = (
+    do {
+      (
+        ^qpdf $pdf $"--update-from-json=($update_file)" --stream-data=preserve --object-streams=preserve
+          ...$linearize $output
+      )
+    }
+    | complete
+  )
+  $result.exit_code in [0 3] and ($output | path exists)
+}
+
 # Run pdfsizeopt with the image optimizers media-juggler uses
 def --wrapped run_pdfsizeopt [
   working_directory: path
@@ -343,7 +429,7 @@ def --wrapped run_pdfsizeopt [
 
 # Losslessly optimize a PDF, keeping all metadata
 #
-# Runs minuimus, qpdf with zopfli, and pdfsizeopt for streams and then images, again without jbig2 if that changes the pages.
+# Runs minuimus, qpdf with zopfli, jpegtran for JPEG images, and pdfsizeopt for streams and then images, again without jbig2 if that changes the pages.
 # Fonts are not optimized, because pdfsizeopt needs Ghostscript internals for that which Ghostscript 10 removed.
 # After pdfsizeopt, the PDF's /ID, which pdfsizeopt drops, is restored, and the PDF is linearized with qpdf if it is over 1 MiB.
 # Returns the path to the smallest file which passed the checks, which is the original if none did.
@@ -361,7 +447,8 @@ export def shrink_pdf [
   let candidate = do $file "m.pdf"
   ^cp -p -- $original $candidate
   ^chmod u+w $candidate
-  with-env {QPDF_ZOPFLI: "force"} { run_inhibited minuimus.pl ...$minuimus_args $candidate } | ignore
+  # Without --keep-meta, minuimus strips the markers of JPEGs inside PDFs and the XMP metadata of their objects.
+  with-env {QPDF_ZOPFLI: "force"} { run_inhibited minuimus.pl --keep-meta ...$minuimus_args $candidate } | ignore
   let result = try_candidate $original $best $candidate pdf
   if $result.reason != null { $reasons = $reasons | append $result.reason }
   if $result.better { $best = $candidate }
@@ -380,6 +467,14 @@ export def shrink_pdf [
   let result = try_candidate $original $best $candidate pdf
   if $result.reason != null { $reasons = $reasons | append $result.reason }
   if $result.better { $best = $candidate }
+
+  let candidate = do $file "j.pdf"
+  let input = $best
+  if ($input | pdf_optimize_jpegs $candidate $working_directory) {
+    let result = try_candidate $original $best $candidate pdf
+    if $result.reason != null { $reasons = $reasons | append $result.reason }
+    if $result.better { $best = $candidate }
+  }
 
   let before_pdfsizeopt = $best
   # qpdf --is-encrypted exits with 0 for an encrypted PDF.
