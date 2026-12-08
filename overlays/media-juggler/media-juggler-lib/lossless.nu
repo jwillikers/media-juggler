@@ -447,7 +447,8 @@ export def shrink_pdf [
   let candidate = do $file "m.pdf"
   ^cp -p -- $original $candidate
   ^chmod u+w $candidate
-  with-env {QPDF_ZOPFLI: "force"} { run_inhibited minuimus.pl ...$minuimus_args $candidate } | ignore
+  # Without --keep-meta, minuimus strips the markers of JPEGs inside PDFs and the XMP metadata of their objects.
+  with-env {QPDF_ZOPFLI: "force"} { run_inhibited minuimus.pl --keep-meta ...$minuimus_args $candidate } | ignore
   let result = try_candidate $original $best $candidate pdf
   if $result.reason != null { $reasons = $reasons | append $result.reason }
   if $result.better { $best = $candidate }

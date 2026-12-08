@@ -66,6 +66,8 @@ stdenv.mkDerivation {
     ./image_optim.patch
     # Find the streams of PDFs whose dictionary entries aren't separated by spaces.
     ./pdf-compact-dictionaries.patch
+    # Add --keep-meta, which keeps all metadata in JPEGs, including those inside PDFs.
+    ./keep-meta.patch
   ];
 
   postPatch = ''
