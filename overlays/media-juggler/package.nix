@@ -58,14 +58,18 @@ else
       advancecomp
       b3sum
       calibre
+      diff-pdf
       efficient-compression-tool
+      exiftool
       ffmpeg
       file
       image_optim
       imagemagick
       isbntools
+      jq
       # kcc
       keyfinder-cli
+      libjpeg_turbo
       m4b-tool
       media-juggler-png-optimizer
       minuimus
@@ -73,6 +77,8 @@ else
       nushell
       odiff
       picard
+      poppler-utils
+      qpdf
       rhash
       rsync
       tesseract

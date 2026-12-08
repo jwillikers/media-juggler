@@ -6,7 +6,7 @@
 # The original's modification time, permissions, and attributes are kept.
 # Folders are searched recursively.
 #
-# PDF: minuimus, qpdf with zopfli, then pdfsizeopt for streams and images.
+# PDF: minuimus, qpdf with zopfli, jpegtran for JPEG images, then pdfsizeopt for streams and images.
 # PNG: oxipng and ect, keeping all chunks.
 # JPEG: image_optim and jpegtran, keeping all markers.
 # PNGs and JPEGs with a C2PA manifest are skipped, since any change invalidates the signature.
