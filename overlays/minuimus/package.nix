@@ -62,7 +62,11 @@ stdenv.mkDerivation {
     stripRoot = false;
   };
 
-  patches = [ ./image_optim.patch ];
+  patches = [
+    ./image_optim.patch
+    # Find the streams of PDFs whose dictionary entries aren't separated by spaces.
+    ./pdf-compact-dictionaries.patch
+  ];
 
   postPatch = ''
     rm zopfli/*.c
