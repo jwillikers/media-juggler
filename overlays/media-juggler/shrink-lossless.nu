@@ -54,7 +54,7 @@ def main [
       let p = $p | path expand
       if ($p | path type) == "dir" {
         $extensions
-        | each {|e| glob --no-dir $"($p)/**/*.{($e),($e | str upcase)}" }
+        | each {|e| glob --no-dir $"($p)/**/*.{($e),($e | str uppercase)}" }
         | flatten
         | uniq
         | sort
