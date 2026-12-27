@@ -35,7 +35,7 @@ export def is_ssh_path []: oneof<nothing, path> -> bool {
 }
 
 # Split an SSH path into the server and path elements
-export def split_ssh_path []: oneof<nothing, path> -> oneof<nothing, record<server: string, path: path>> {
+export def split_ssh_path []: oneof<nothing, path> -> oneof<nothing, record<server: oneof<nothing, string>, path: path>> {
   let input = $in
   if ($input | is-empty) {
     return null
