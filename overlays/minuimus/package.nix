@@ -54,11 +54,11 @@
 }:
 stdenv.mkDerivation {
   pname = "minuimus";
-  version = "4.2";
+  version = "4.3";
 
   src = fetchzip {
     url = "https://birds-are-nice.me/software/minuimus.zip";
-    hash = "sha256-0K5GphAx28iopziR68iDXRZ2W8cttGtvx3UYxbEXTpY=";
+    hash = "sha256-iDcIKBE/FG6lu3OTFzsde/3fTSqIVI+evAv8/XbbK/A=";
     stripRoot = false;
   };
 
@@ -68,11 +68,16 @@ stdenv.mkDerivation {
     ./pdf-compact-dictionaries.patch
     # Add --keep-meta, which keeps all metadata in JPEGs, including those inside PDFs.
     ./keep-meta.patch
+    # Only convert JPEGs to greyscale when every pixel is exactly grey.
+    # Version 4.3 compares raw bytes as numbers, which misdetects color images as greyscale.
+    ./exact-greyscale.patch
   ];
 
   postPatch = ''
     rm zopfli/*.c
+    # Upstream didn't update the version number for the 4.3 release.
     substituteInPlace minuimus.pl \
+      --replace-fail "version 4.2 (" "version 4.3 (" \
       --replace-fail "my \$im_identify='identify-im6';" "my \$im_identify='magick';" \
       --replace-fail "my \$im_convert='convert-im6';" "my \$im_convert='magick';" \
       --replace-fail "my \$im_mode=0;" "my \$im_mode=1;"
