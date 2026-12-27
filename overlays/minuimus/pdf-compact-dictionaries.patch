@@ -1,8 +1,8 @@
 diff --git a/minuimus.pl b/minuimus.pl
-index f778b96..099bef5 100755
+index f028b64..c052649 100755
 --- a/minuimus.pl
 +++ b/minuimus.pl
-@@ -1500,9 +1500,9 @@ sub compress_pdf() {
+@@ -1531,9 +1531,9 @@ sub compress_pdf() {
      move($tempfile2, $tempfile);
    }else{
      system('qpdf', $file, '--stream-data=compress', '--object-streams=generate', '--decode-level=specialized', @opt_args,$tempfile);

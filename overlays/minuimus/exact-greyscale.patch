@@ -1,0 +1,14 @@
+diff --git a/minuimus.pl b/minuimus.pl
+index 05aebbb..9f70613 100755
+--- a/minuimus.pl
++++ b/minuimus.pl
+@@ -606,8 +606,7 @@ sub fileisgrey($){
+     my $check=read($pipe, $a, 1);
+     $check+=read($pipe, $b, 1);
+     $check+=read($pipe, $c, 1);
+-    my $pixdiff=max($a, $b, $c) - min($a, $b, $c);
+-    if(($check!=3) || ($pixdiff > 1 )){ #Allow for a tiny bit of difference due to rounding errors in color space conversion.
++    if(($check!=3) || ($a ne $b) || ($b ne $c)){
+       close($pipe);
+       unlink($tempfile);
+       return(0);
